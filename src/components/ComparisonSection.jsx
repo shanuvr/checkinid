@@ -1,0 +1,328 @@
+/* Floor 01 — Live Animated "Before vs. After" Check-In Comparison.
+   Pure Tailwind CSS + GSAP + our cohesive GuestCharacter SVGs.
+   Show, don't tell:
+   - Left stage (Without Check-InID): crowded line of tiny travelers stuck waiting
+     behind a slow paper register desk — barely moving, fidgeting impatiently.
+   - Right stage (With Check-InID): travelers scan fast, pop a green checkmark,
+     and breeze straight through to their room continuously. */
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { GuestCharacter } from "./ReceptionCharacters";
+
+const SLOW_QUEUE = [
+  { id: "s1", idx: 0, x: 14 },
+  { id: "s2", idx: 1, x: 27 },
+  { id: "s3", idx: 2, x: 40 },
+  { id: "s4", idx: 3, x: 53 },
+  { id: "s5", idx: 4, x: 66 },
+];
+
+const FAST_FLOW = [
+  { id: "f1", idx: 1 },
+  { id: "f2", idx: 2 },
+  { id: "f3", idx: 0 },
+  { id: "f4", idx: 5 },
+];
+
+export function ComparisonSection() {
+  const sectionRef = useRef(null);
+  const fastGuestsRef = useRef([]);
+  const fastBadgesRef = useRef([]);
+  const slowGuestsRef = useRef([]);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return undefined;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = gsap.context(() => {
+      /* 1. LEFT STAGE (Slow paper queue): gentle impatient fidgeting & slow sigh bob */
+      slowGuestsRef.current.forEach((el, i) => {
+        if (!el) return;
+        gsap.to(el, {
+          y: i === 4 ? -3 : -1.8,
+          rotation: i % 2 === 0 ? 1.4 : -1.4,
+          duration: 0.55 + (i % 3) * 0.22,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: i * 0.16,
+        });
+      });
+
+      // Slow paper desk stamp/stack pulse
+      gsap.to(".slow-paper", {
+        y: -2.5,
+        rotation: 2,
+        duration: 0.7,
+        repeat: -1,
+        yoyo: true,
+        ease: "power1.inOut",
+      });
+
+      // Tiny impatient clock hand slowly ticking
+      gsap.to(".slow-hand", {
+        rotation: 360,
+        svgOrigin: "12 12",
+        duration: 6,
+        repeat: -1,
+        ease: "none",
+      });
+
+      // Subtle floating "Still waiting..." bubble drift
+      gsap.to(".slow-bubble", {
+        y: -3,
+        duration: 1.4,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      /* 2. RIGHT STAGE (Calm Check-InID flow): unhurried arrival -> ✓ -> room! */
+      const LOOP_DUR = 9.2;
+      const STAGGER = LOOP_DUR / FAST_FLOW.length;
+
+      fastGuestsRef.current.forEach((el, i) => {
+        if (!el) return;
+        const badge = fastBadgesRef.current[i];
+
+        const tl = gsap.timeline({
+          repeat: -1,
+          repeatDelay: 0,
+        });
+
+        // Walk in from left smoothly & calmly
+        tl.fromTo(
+          el,
+          { left: "-16%", opacity: 0, y: 0 },
+          { left: "34%", opacity: 1, duration: 2.4, ease: "power1.out" }
+        );
+
+        // Quick QR check-in pause + gentle hop + emerald checkmark pop!
+        tl.to(el, { y: -6, duration: 0.2, ease: "power2.out" });
+        if (badge) {
+          tl.fromTo(
+            badge,
+            { scale: 0, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2)" },
+            "<"
+          );
+        }
+        tl.to(el, { y: 0, duration: 0.22, ease: "bounce.out" });
+
+        // Calm smiling hold so the verified badge reads clearly
+        tl.to(el, { duration: 0.9 });
+
+        // Stroll calmly right past QR standee toward their room!
+        tl.to(el, {
+          left: "108%",
+          opacity: 0.15,
+          duration: 3.1,
+          ease: "power1.in",
+        });
+
+        if (badge) {
+          tl.set(badge, { scale: 0, opacity: 0 });
+        }
+
+        // Offset each traveler evenly so there's always a gentle, steady stream
+        tl.progress((i * STAGGER) / LOOP_DUR);
+      });
+
+      // Soft pulsing glow on the Check-InID QR scanner hub
+      gsap.to(".fast-qr-ring", {
+        scale: 1.45,
+        opacity: 0,
+        duration: 1.5,
+        repeat: -1,
+        ease: "power2.out",
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="comparison"
+      ref={sectionRef}
+      className="relative w-full h-screen h-[100svh] flex flex-col justify-center bg-cid-bg text-cid-navy font-sans px-4 sm:px-8 pt-[max(14px,env(safe-area-inset-top,14px))] pb-[calc(20px+env(safe-area-inset-bottom,0px))] overflow-hidden border-t border-cid-navy/6"
+      style={{
+        background:
+          "radial-gradient(ellipse 52% 45% at 85% 20%, rgba(167,243,208,.22), transparent 70%), radial-gradient(ellipse 48% 42% at 15% 85%, rgba(244,241,236,.78), transparent 70%), #f8fffe",
+      }}
+      aria-label="Before and After Check-InID"
+    >
+      <div className="max-w-[1180px] w-full mx-auto flex flex-col gap-4 sm:gap-7">
+        {/* Clean Minimal Editorial Header */}
+        <div className="cmp-enter text-center">
+          <div className="inline-flex items-center justify-center gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
+            <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+            <span>01 · Before &amp; After</span>
+            <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+          </div>
+          <h2 className="mt-1.5 sm:mt-2 font-serif text-[clamp(26px,min(4.6vw,6.2vh),52px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
+            From waiting lines to <em className="italic text-cid-emerald">walk right in.</em>
+          </h2>
+        </div>
+
+        {/* Live Side-by-Side Animated Stages (Stacked cleanly on mobile so BOTH animate live!) */}
+        <div className="cmp-enter grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 items-stretch">
+          {/* LEFT STAGE: WITHOUT CHECK-INID (Crowded, stuck waiting queue) */}
+          <div className="relative rounded-3xl bg-[#f3efe8] border border-cid-navy/10 overflow-hidden flex flex-col shadow-[0_18px_40px_-28px_rgba(4,28,44,.22)]">
+            {/* Stage top bar */}
+            <div className="px-4 sm:px-6 pt-3.5 sm:pt-5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-cid-muted">
+                <span className="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
+                Without Check-InID
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 border border-cid-navy/10 text-[10px] sm:text-[10.5px] font-semibold text-slate-600">
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.2" />
+                  <path className="slow-hand" d="M12 7v5l3 2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+                Slow Queue
+              </span>
+            </div>
+
+            {/* Animated lobby floor scene */}
+            <div className="relative h-[165px] sm:h-[245px] lg:h-[275px] w-full overflow-hidden">
+              {/* Subtle impatient status bubble */}
+              <div className="slow-bubble absolute left-[18%] sm:left-[22%] top-[14%] sm:top-[20%] z-[4] px-2.5 py-1 rounded-full bg-white/90 border border-cid-navy/10 text-[9.5px] sm:text-[10.5px] font-semibold text-slate-600 shadow-sm">
+                Still waiting…
+              </div>
+
+              {/* Ground line */}
+              <div className="absolute inset-x-0 bottom-0 h-5 sm:h-7 bg-gradient-to-b from-cid-navy/[0.04] to-cid-navy/[0.09] border-t border-cid-navy/10" />
+
+              {/* 5 Tiny characters stuck waiting in line */}
+              {SLOW_QUEUE.map((g, i) => (
+                <div
+                  key={g.id}
+                  ref={(el) => {
+                    slowGuestsRef.current[i] = el;
+                  }}
+                  className="absolute bottom-[14px] sm:bottom-[20px] w-[52px] sm:w-[74px] lg:w-[82px] aspect-[110/156] -translate-x-1/2 grayscale-[0.45] opacity-90"
+                  style={{ left: `${g.x}%`, zIndex: 10 - i }}
+                  aria-hidden="true"
+                >
+                  <GuestCharacter index={g.idx} />
+                </div>
+              ))}
+
+              {/* Cluttered paper register counter blocking the right end */}
+              <div className="absolute right-[5%] sm:right-[7%] bottom-[16px] sm:bottom-[24px] w-[54px] sm:w-[70px] flex flex-col items-center z-[12]" aria-hidden="true">
+                {/* Stack of paper forms */}
+                <div className="slow-paper mb-0.5 flex flex-col items-center">
+                  <div className="w-7 sm:w-9 h-3 sm:h-4 rounded-[2px] bg-white border border-slate-300 shadow-xs rotate-[-4deg]" />
+                  <div className="w-8 sm:w-10 h-2.5 sm:h-3 rounded-[2px] bg-[#faf8f4] border border-slate-300 -mt-1.5 rotate-[3deg]" />
+                </div>
+                {/* Counter block */}
+                <div className="w-full h-11 sm:h-16 rounded-t-md bg-slate-600 border-t-[5px] border-[#dfd8cc] flex items-center justify-center">
+                  <span className="text-[7px] sm:text-[8px] font-mono uppercase tracking-wider text-white/65">
+                    Forms
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clean 1-line caption */}
+            <div className="px-4 sm:px-6 py-3 sm:py-4 bg-white/55 border-t border-cid-navy/8">
+              <p className="text-[12px] sm:text-[13.5px] font-medium text-cid-ink/80">
+                Paper forms, ID photocopies, manual typing, and tired lobby queues.
+              </p>
+            </div>
+          </div>
+
+          {/* RIGHT STAGE: WITH CHECK-INID (Fast, effortless contactless flow) */}
+          <div className="relative rounded-3xl bg-cid-navy text-white border border-white/10 overflow-hidden flex flex-col shadow-[0_28px_60px_-28px_rgba(4,28,44,.55)]">
+            <div
+              className="absolute -right-20 -top-20 w-64 h-64 rounded-full pointer-events-none opacity-35"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(16,185,129,.55) 0%, transparent 70%)",
+              }}
+              aria-hidden="true"
+            />
+
+            {/* Stage top bar */}
+            <div className="relative z-[2] px-4 sm:px-6 pt-3.5 sm:pt-5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-[#6ee7b7]">
+                <span className="w-2 h-2 rounded-full bg-cid-emerald-bright shadow-[0_0_8px_rgba(16,185,129,.85)]" aria-hidden="true" />
+                With Check-InID
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cid-emerald-bright/15 border border-cid-emerald-bright/30 text-[10px] sm:text-[10.5px] font-semibold text-[#a7f3d0]">
+                Fast &amp; Calm ✓
+              </span>
+            </div>
+
+            {/* Animated contactless check-in lane */}
+            <div className="relative h-[165px] sm:h-[245px] lg:h-[275px] w-full overflow-hidden">
+              {/* Ground line */}
+              <div className="absolute inset-x-0 bottom-0 h-5 sm:h-7 bg-gradient-to-b from-cid-emerald-bright/[0.08] to-cid-emerald-bright/[0.16] border-t border-cid-emerald-bright/25" />
+
+              {/* Center subtle QR Scan checkpoint standee */}
+              <div
+                className="absolute left-[38%] -translate-x-1/2 bottom-[16px] sm:bottom-[24px] z-[2] flex flex-col items-center pointer-events-none"
+                aria-hidden="true"
+              >
+                <div className="relative grid place-items-center mb-1.5">
+                  <span className="fast-qr-ring absolute w-9 h-9 sm:w-12 sm:h-12 rounded-full border-2 border-cid-emerald-bright/70" />
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-white border-[1.5px] border-cid-emerald-bright grid place-items-center shadow-[0_0_18px_rgba(16,185,129,.45)]">
+                    <div className="grid grid-cols-2 gap-[2px] w-3.5 h-3.5 sm:w-4 sm:h-4">
+                      <i className="rounded-[1px] bg-cid-navy" />
+                      <i className="rounded-[1px] bg-cid-emerald-bright" />
+                      <i className="rounded-[1px] bg-cid-emerald-bright" />
+                      <i className="rounded-[1px] bg-cid-navy" />
+                    </div>
+                  </div>
+                </div>
+                <div className="w-1 h-6 sm:h-10 rounded-full bg-cid-emerald-bright/45" />
+              </div>
+
+              {/* Arrow cue toward room on right */}
+              <span
+                className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.12em] uppercase text-[#a7f3d0]/70"
+                aria-hidden="true"
+              >
+                To Room →
+              </span>
+
+              {/* Tiny characters gliding through effortlessly with emerald ✓ badge */}
+              {FAST_FLOW.map((g, i) => (
+                <div
+                  key={g.id}
+                  ref={(el) => {
+                    fastGuestsRef.current[i] = el;
+                  }}
+                  className="absolute bottom-[14px] sm:bottom-[20px] w-[54px] sm:w-[78px] lg:w-[86px] aspect-[110/156] -translate-x-1/2 z-[5]"
+                  aria-hidden="true"
+                >
+                  <span
+                    ref={(el) => {
+                      fastBadgesRef.current[i] = el;
+                    }}
+                    className="absolute -top-2 right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-cid-emerald-bright text-white grid place-items-center text-[10px] sm:text-[12px] font-bold shadow-[0_0_0_2px_#041c2c,0_6px_14px_rgba(16,185,129,.65)] scale-0 opacity-0"
+                  >
+                    ✓
+                  </span>
+                  <GuestCharacter index={g.idx} />
+                </div>
+              ))}
+            </div>
+
+            {/* Clean 1-line caption */}
+            <div className="relative z-[2] px-4 sm:px-6 py-3 sm:py-4 bg-white/[0.05] border-t border-white/10">
+              <p className="text-[12px] sm:text-[13.5px] font-medium text-white/85">
+                Zero-app scan, 1-click approve, and remembered next visit{" "}
+                <span className="text-[#a7f3d0]/80">(where permitted).</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default ComparisonSection;

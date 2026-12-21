@@ -1,0 +1,142 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-cid-navy: #041c2c;
+  --color-cid-navy-deep: #02121d;
+  --color-cid-ink: #1e3a4c;
+  --color-cid-muted: #476070;
+  --color-cid-emerald: #059669;
+  --color-cid-emerald-bright: #10b981;
+  --color-cid-emerald-dark: #047857;
+  --color-cid-teal: #0d9488;
+  --color-cid-mint: #e6f7f2;
+  --color-cid-bg: #f8fffe;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    @apply m-0 p-0 w-full bg-cid-bg text-cid-navy font-sans antialiased;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    @apply w-full min-h-screen;
+  }
+}
+
+/* Custom keyframes & dynamic pseudo-elements only (no layout/spacing vanilla CSS) */
+@keyframes cid-d1 { to { transform: translate(9%, -7%) scale(1.08); } }
+@keyframes cid-d2 { to { transform: translate(-8%, -5%) scale(1.1); } }
+@keyframes cid-d3 { to { transform: translate(-7%, 6%) scale(1.06); } }
+@keyframes cid-blink { 50% { opacity: 0; } }
+@keyframes cid-hiw-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cid-mark {
+  0% { transform: scaleX(0); opacity: 1; }
+  28% { transform: scaleX(1); opacity: 1; }
+  76% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.cid-blob-1 { animation: cid-d1 24s ease-in-out infinite alternate; }
+.cid-blob-2 { animation: cid-d2 28s ease-in-out infinite alternate; }
+.cid-blob-3 { animation: cid-d3 26s ease-in-out infinite alternate; }
+.cid-blob-4 { animation: cid-d2 20s ease-in-out infinite alternate-reverse; }
+.cid-caret { animation: cid-blink 1s steps(1) infinite; }
+.cid-progress-fill { animation: cid-hiw-fill 2s linear forwards; }
+.cid-progress-fill.paused { animation-play-state: paused; }
+
+/* Highlight sweep on "Guest check-ins" triggered by JS class */
+.cid-hero .ph.p1::after {
+  content: "";
+  @apply absolute -z-10 -left-[0.03em] -right-[0.03em] bottom-[0.06em] h-[0.22em] rounded-[0.05em] bg-[#c6eee2] origin-left scale-x-0 opacity-0;
+}
+.cid-hero .ph.p1.hit::after { animation: cid-mark 1.8s cubic-bezier(.5, 0, .2, 1); }
+.cid-hero .ph.p1.lit::after { transform: none; opacity: 1; }
+
+/* Dynamic JS-created guest checkmark & speech bubble */
+.cid-hero .guest.done .ok { @apply scale-100; }
+.cid-hero .tip { @apply absolute z-[6] left-0 top-0 pointer-events-none will-change-transform; }
+.cid-hero .tip .cen { @apply absolute left-0 bottom-0 -translate-x-1/2 w-max; }
+.cid-hero .tbox {
+  @apply relative flex items-center gap-[7px] h-[clamp(30px,4.2vh,34px)] pl-1.5 pr-[11px] rounded-[11px] bg-white border border-cid-navy/8 text-[clamp(11px,1.5vh,12.5px)] font-semibold text-cid-navy whitespace-nowrap scale-0 origin-bottom;
+  box-shadow: 0 18px 40px -16px rgba(4, 28, 44, .32), 0 2px 6px -2px rgba(4, 28, 44, .1);
+}
+.cid-hero .tbox::after {
+  content: "";
+  @apply absolute left-1/2 -bottom-[5px] w-[9px] h-[9px] -ml-[5px] bg-white border-r border-b border-cid-navy/8 rotate-45;
+}
+.cid-hero .tbox.reply { @apply font-medium; }
+.cid-hero .tg { @apply inline-flex items-center h-[clamp(19px,2.5vh,21px)] px-[7px] rounded-md text-[clamp(10px,1.3vh,11px)] font-semibold; }
+.cid-hero .tg.caution { @apply text-[#0f5132] bg-[#d1fae5]; }
+.cid-hero .tg.route { @apply text-cid-emerald-dark bg-[#ccfbf1]; }
+.cid-hero .tg.plain { @apply text-cid-navy bg-[#e6f0f5]; }
+@media (max-width: 640px) {
+  .cid-hero .tbox { @apply h-[27px] pl-[5px] pr-[9px] gap-[5px] text-[10px] rounded-[9px]; }
+  .cid-hero .tg { @apply h-[17px] px-[5px] text-[9px] rounded-[5px]; }
+}
+
+/* Elevator jambs & door metallic textures */
+.cid-lift-jambs::before,
+.cid-lift-jambs::after {
+  content: "";
+  @apply absolute top-[22.4%] bottom-[3.3%] w-[9.5%] bg-cid-navy;
+}
+.cid-lift-jambs::before { @apply left-[6.8%]; }
+.cid-lift-jambs::after { @apply right-[6.8%]; }
+.lift-arrow.active { @apply text-cid-emerald-bright -translate-y-px; }
+.lift-floor.moving {
+  @apply text-[#34d399];
+  box-shadow: 0 0 10px rgba(16, 185, 129, .45);
+}
+.lift-btn.lit {
+  @apply bg-cid-emerald-bright;
+  box-shadow: 0 0 8px rgba(16, 185, 129, .85);
+}
+
+/* Hardware side buttons on realistic smartphone mockup */
+.cid-phone-hw::before,
+.cid-phone-hw::after {
+  content: "";
+  @apply absolute w-[2.5px] rounded-[2px];
+  background: linear-gradient(180deg, #2c4f63, #0b2536);
+}
+.cid-phone-hw::before { @apply -left-[2.5px] top-[22%] h-[42px]; }
+.cid-phone-hw::after { @apply -right-[2.5px] top-[26%] h-[56px]; }
+@media (max-width: 767px) {
+  .cid-phone-hw::before { @apply h-[24px] -left-[2px] w-[2px]; }
+  .cid-phone-hw::after { @apply h-[34px] -right-[2px] w-[2px]; }
+}
+
+/* Brushed metallic elevator preloader door grain */
+.cid-brushed-door {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, .012) 0px,
+      rgba(255, 255, 255, .012) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(180deg, #041c2c 0%, #06263a 52%, #031624 100%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, .35);
+}
+.cid-brushed-door::after {
+  content: "";
+  @apply absolute top-[10%] bottom-[10%] w-px;
+  background: linear-gradient(180deg, transparent, rgba(167, 243, 208, .18), transparent);
+}
+.cid-brushed-door.left::after { right: clamp(14px, 2.2vw, 28px); }
+.cid-brushed-door.right::after { left: clamp(14px, 2.2vw, 28px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cid-hero *,
+  .cid-progress-fill { animation: none !important; transition: none !important; }
+  .cid-progress-fill { display: none; }
+}
