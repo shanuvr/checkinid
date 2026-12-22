@@ -1147,7 +1147,7 @@ export function CheckInCrowdHero({
       </header>
 
       {/* Hero Copy — centered editorial layout */}
-      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-3 sm:mt-0 px-4 sm:px-6 pt-9 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
+      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-6 sm:mt-0 px-4 sm:px-6 pt-14 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
         <div className="ruled-kick inline-flex items-center justify-center gap-2.5 sm:gap-3.5 text-[9.5px] sm:text-[clamp(10.5px,1.4vh,12.5px)] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-cid-navy">
           <span className="rule w-6 sm:w-[clamp(28px,3.8vw,48px)] h-[2px] rounded bg-cid-emerald-bright opacity-85" aria-hidden="true" />
           <span className="kick-txt">Hotel Check-In, Simplified</span>
