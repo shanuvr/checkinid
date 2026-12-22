@@ -77,7 +77,7 @@ export function ComparisonSection({ isActive = true }) {
 
   useEffect(() => {
     const root = sectionRef.current;
-    if (!root) return undefined;
+    if (!root || !isActive) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const ctx = gsap.context(() => {
@@ -185,7 +185,7 @@ export function ComparisonSection({ isActive = true }) {
     }, root);
 
     return () => ctx.revert();
-  }, []);
+  }, [isActive]);
 
   return (
     <section

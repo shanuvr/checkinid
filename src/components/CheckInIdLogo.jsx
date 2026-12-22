@@ -65,6 +65,8 @@ export function CheckInIdLogo({ className = "h-8 sm:h-10" }) {
       src="/Check-InIDLogo.png"
       alt="Check-InID — Hotel Check-In, Simplified"
       className={`w-auto object-contain block select-none ${className}`}
+      decoding="async"
+      fetchPriority="high"
       draggable={false}
     />
   );

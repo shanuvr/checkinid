@@ -4,7 +4,10 @@
    interactive showcase that fits cleanly inside 100svh on both desktop & mobile. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FeaturesConciergeSVG } from "./ReceptionCharacters";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const TABS = [
   {
@@ -372,6 +375,52 @@ export function FeaturesSection() {
     }
   }, []);
 
+  // Lightweight GSAP editorial text-reveal on scroll
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return undefined;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.out" },
+        scrollTrigger: {
+          trigger: root,
+          start: "top 86%",
+          once: true,
+        },
+      });
+
+      tl.fromTo(
+        ".feat-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.42, transformOrigin: "center center", clearProps: "transform" },
+        0
+      );
+      tl.fromTo(
+        ".feat-eyebrow-txt",
+        { opacity: 0, y: 5 },
+        { opacity: 1, y: 0, duration: 0.36, clearProps: "opacity,transform" },
+        0.04
+      );
+      tl.fromTo(
+        ".feat-word",
+        { yPercent: 105, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "power3.out",
+          stagger: 0.055,
+          clearProps: "transform,opacity",
+        },
+        0.06
+      );
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
   useEffect(() => {
     const el = panelRef.current;
     if (!el) return;
@@ -429,12 +478,21 @@ export function FeaturesSection() {
         {/* Clean Minimal Header */}
         <div className="feat-reveal text-center">
           <div className="inline-flex items-center justify-center gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
-            <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
-            <span>03 · Features</span>
-            <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+            <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+            <span className="feat-eyebrow-txt">03 · Features</span>
+            <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
           </div>
           <h2 className="mt-1.5 sm:mt-2 font-serif text-[clamp(26px,min(4.6vw,6.4vh),50px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
-            Built for <em className="italic text-cid-emerald">calm hospitality.</em>
+            <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+              <span className="feat-word inline-block">Built</span>{" "}
+              <span className="feat-word inline-block">for</span>
+            </span>{" "}
+            <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+              <em className="italic text-cid-emerald">
+                <span className="feat-word inline-block">calm</span>{" "}
+                <span className="feat-word inline-block">hospitality.</span>
+              </em>
+            </span>
           </h2>
         </div>
 

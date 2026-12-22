@@ -398,6 +398,7 @@ export function App() {
         >
           <CheckInCrowdHero
             startReveal={startReveal}
+            isActive={isLobby}
             onHowItWorks={() => rideToFloor("how-it-works")}
             onFeatures={() => rideToFloor("features")}
             onContact={() => rideToFloor("contact")}

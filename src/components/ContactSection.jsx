@@ -6,8 +6,39 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CheckInIdMark } from "./CheckInIdLogo";
+import { GuestCharacter } from "./ReceptionCharacters";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/* Dense, waist-up cropped crowd promenade (inspired by layered depth crowds) using
+   100% our clean, friendly flat-editorial GuestCharacter SVGs — no Open Peeps/weird eyes. */
+const WALKERS = [
+  // Back atmospheric layer (smaller, softly blurred & faded, higher up so heads peek over)
+  { id: "b0", compIdx: 0, mode: "ltr", dur: 28, delay: -1, layer: "back" },
+  { id: "b1", compIdx: 3, mode: "rtl", dur: 30, delay: -5, layer: "back" },
+  { id: "b2", compIdx: 4, mode: "ltr", dur: 27, delay: -10, layer: "back" },
+  { id: "b3", compIdx: 5, mode: "rtl", dur: 29, delay: -14, layer: "back" },
+  { id: "b4", compIdx: 1, mode: "ltr", dur: 26, delay: -19, layer: "back" },
+  { id: "b5", compIdx: 2, mode: "rtl", dur: 31, delay: -24, layer: "back" },
+  { id: "b6", compIdx: 0, mode: "rtl", dur: 28, delay: -27, layer: "back" },
+
+  // Mid layer
+  { id: "m0", compIdx: 2, mode: "rtl", dur: 22, delay: -2, layer: "mid" },
+  { id: "m1", compIdx: 1, mode: "turn-l", dur: 19, delay: -6, layer: "mid" },
+  { id: "m2", compIdx: 5, mode: "ltr", dur: 23, delay: -10, layer: "mid" },
+  { id: "m3", compIdx: 0, mode: "turn-r", dur: 20, delay: -13, layer: "mid" },
+  { id: "m4", compIdx: 3, mode: "rtl", dur: 21, delay: -16, layer: "mid" },
+  { id: "m5", compIdx: 4, mode: "ltr", dur: 24, delay: -19, layer: "mid" },
+  { id: "m6", compIdx: 1, mode: "rtl", dur: 22, delay: -22, layer: "mid" },
+
+  // Crisp foreground half-body layer (larger, waist-up cropped cleanly at bottom edge)
+  { id: "f0", compIdx: 1, mode: "ltr", dur: 17, delay: -1, layer: "front", verified: true },
+  { id: "f1", compIdx: 4, mode: "rtl", dur: 18, delay: -5, layer: "front" },
+  { id: "f2", compIdx: 2, mode: "turn-l", dur: 16, delay: -8, layer: "front", verified: true },
+  { id: "f3", compIdx: 0, mode: "ltr", dur: 19, delay: -11, layer: "front" },
+  { id: "f4", compIdx: 5, mode: "turn-r", dur: 17, delay: -14, layer: "front", verified: true },
+  { id: "f5", compIdx: 3, mode: "rtl", dur: 18, delay: -16, layer: "front" },
+];
 
 const CARD_STYLE = {
   background: "#ffffff",
@@ -28,6 +59,8 @@ const TOGGLE_ACTIVE_STYLE = {
 export function ContactSection() {
   const sectionRef = useRef(null);
   const bodyRef = useRef(null);
+  const laneRef = useRef(null);
+  const walkerRefs = useRef([]);
   const [mode, setMode] = useState("demo"); // "demo" | "direct"
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -53,6 +86,78 @@ export function ContactSection() {
         },
       });
     }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Playful strolling characters right above the footer (left->right, right->left, & midway turns)
+  useEffect(() => {
+    const lane = laneRef.current;
+    if (!lane) return undefined;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = gsap.context(() => {
+      const getW = () => lane.offsetWidth || 960;
+
+      WALKERS.forEach((w, i) => {
+        const el = walkerRefs.current[i];
+        if (!el) return;
+        const inner = el.querySelector(".walker-inner");
+
+        // Gentle walking bob
+        if (inner) {
+          gsap.to(inner, {
+            y: -3.5,
+            rotation: i % 2 === 0 ? 1.5 : -1.5,
+            duration: 0.34 + (i % 3) * 0.06,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        }
+
+        const tl = gsap.timeline({ repeat: -1 });
+        const off = 140;
+
+        if (w.mode === "ltr") {
+          gsap.set(el, { scaleX: 1 });
+          tl.fromTo(
+            el,
+            { x: () => -off },
+            { x: () => getW() + off, duration: w.dur, ease: "none" }
+          );
+        } else if (w.mode === "rtl") {
+          gsap.set(el, { scaleX: -1 });
+          tl.fromTo(
+            el,
+            { x: () => getW() + off },
+            { x: () => -off, duration: w.dur, ease: "none" }
+          );
+        } else if (w.mode === "turn-l") {
+          const mid = () => getW() * 0.42;
+          tl.set(el, { scaleX: 1 })
+            .fromTo(el, { x: () => -off }, { x: mid, duration: w.dur * 0.44, ease: "power1.out" })
+            .to(el, { duration: 1.0 })
+            .set(el, { scaleX: -1 })
+            .to(el, { x: () => -off, duration: w.dur * 0.46, ease: "power1.in" });
+        } else {
+          const mid = () => getW() * 0.56;
+          tl.set(el, { scaleX: -1 })
+            .fromTo(
+              el,
+              { x: () => getW() + off },
+              { x: mid, duration: w.dur * 0.44, ease: "power1.out" }
+            )
+            .to(el, { duration: 1.1 })
+            .set(el, { scaleX: 1 })
+            .to(el, { x: () => getW() + off, duration: w.dur * 0.46, ease: "power1.in" });
+        }
+
+        if (w.delay < 0) {
+          tl.progress((Math.abs(w.delay) % w.dur) / w.dur);
+        }
+      });
+    }, lane);
 
     return () => ctx.revert();
   }, []);
@@ -318,6 +423,49 @@ export function ContactSection() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Half-Body Layered Crowd Strip (cropped cleanly at waist/chest above Footer) */}
+      <div
+        ref={laneRef}
+        className="relative -mx-4 sm:-mx-8 md:-mr-24 lg:-mr-28 h-[108px] sm:h-[144px] mt-2 overflow-hidden pointer-events-none select-none shrink-0"
+        aria-hidden="true"
+      >
+        {/* Subtle bottom fade tint so the waist-up crop looks seamless */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-10 sm:h-12 z-[4] pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(241,248,246,0) 0%, rgba(241,248,246,0.55) 100%)",
+          }}
+        />
+
+        {WALKERS.map((w, i) => {
+          const layerCls =
+            w.layer === "back"
+              ? "w-[74px] sm:w-[98px] -bottom-[32px] sm:-bottom-[44px] opacity-38 blur-[1px] z-[1]"
+              : w.layer === "mid"
+                ? "w-[88px] sm:w-[118px] -bottom-[50px] sm:-bottom-[68px] opacity-78 z-[2]"
+                : "w-[104px] sm:w-[140px] -bottom-[68px] sm:-bottom-[94px] opacity-100 z-[3]";
+          return (
+            <div
+              key={w.id}
+              ref={(el) => {
+                walkerRefs.current[i] = el;
+              }}
+              className={`absolute left-0 aspect-[110/156] will-change-transform ${layerCls}`}
+            >
+              <div className="walker-inner relative w-full h-full origin-bottom">
+                <GuestCharacter index={w.compIdx} />
+                {w.verified && (
+                  <span className="absolute right-[8%] top-[6%] w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cid-emerald-bright text-white grid place-items-center text-[8px] sm:text-[10px] font-bold shadow-[0_0_0_2px_#fff,0_4px_10px_rgba(5,150,105,.5)]">
+                    ✓
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Subtle Grounded Footer */}

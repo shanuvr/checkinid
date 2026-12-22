@@ -89,6 +89,7 @@ export function CheckInCrowdHero({
   demoHref = "#contact",
   howItWorksHref = "#how-it-works",
   startReveal = true,
+  isActive = true,
   onHowItWorks,
   onFeatures,
   onContact,
@@ -97,7 +98,22 @@ export function CheckInCrowdHero({
   const rootRef = useRef(null);
   const guestElsRef = useRef({});
   const bgElsRef = useRef([]);
+  const isActiveRef = useRef(isActive);
   const [guests, setGuests] = useState(INITIAL_GUESTS);
+  const [videoOpen, setVideoOpen] = useState(false);
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+  }, [isActive]);
+
+  useEffect(() => {
+    if (!videoOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setVideoOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [videoOpen]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -838,8 +854,11 @@ export function CheckInCrowdHero({
       const loop = (ms) => {
         const dt = Math.min(0.2, Math.max(0, (ms - last) / 1000));
         last = ms;
-        now += dt;
-        tick(now, dt);
+        // Skip heavy canvas & DOM physics updates while Hero is hidden behind Floor 01
+        if (isActiveRef.current) {
+          now += dt;
+          tick(now, dt);
+        }
         raf = requestAnimationFrame(loop);
       };
       loop(last);
@@ -1039,10 +1058,10 @@ export function CheckInCrowdHero({
     >
       {/* Ambient background */}
       <div className="absolute inset-0 overflow-hidden bg-cid-bg" aria-hidden="true">
-        <i className="cid-blob-1 absolute -left-[14%] top-[48%] w-[58%] h-[84%] rounded-full bg-[#a7f3d0] blur-[82px] opacity-20 will-change-transform" />
-        <i className="cid-blob-2 absolute left-[24%] top-[58%] w-[54%] h-[76%] rounded-full bg-[#5eead4] blur-[82px] opacity-20 will-change-transform" />
-        <i className="cid-blob-3 absolute -right-[16%] top-[42%] w-[56%] h-[88%] rounded-full bg-[#bae6fd] blur-[82px] opacity-20 will-change-transform" />
-        <i className="cid-blob-4 absolute left-[52%] top-[52%] w-[26%] h-[36%] rounded-full bg-[#d1fae5] blur-[82px] opacity-20 will-change-transform" />
+        <i className="cid-blob-1 absolute -left-[14%] top-[48%] w-[58%] h-[84%] rounded-full bg-[#a7f3d0] blur-[60px] opacity-20 will-change-transform" />
+        <i className="cid-blob-2 absolute left-[24%] top-[58%] w-[54%] h-[76%] rounded-full bg-[#5eead4] blur-[60px] opacity-20 will-change-transform" />
+        <i className="cid-blob-3 absolute -right-[16%] top-[42%] w-[56%] h-[88%] rounded-full bg-[#bae6fd] blur-[60px] opacity-20 will-change-transform" />
+        <i className="cid-blob-4 absolute left-[52%] top-[52%] w-[26%] h-[36%] rounded-full bg-[#d1fae5] blur-[60px] opacity-20 will-change-transform" />
         <div
           className="absolute -inset-x-[28%] -top-[52%] h-[112%] rounded-full"
           style={{
@@ -1050,12 +1069,12 @@ export function CheckInCrowdHero({
               "radial-gradient(closest-side, #fff 64%, rgba(255,255,255,.88) 78%, rgba(255,255,255,0) 100%)",
           }}
         />
-        <svg className="absolute inset-0 w-full h-full opacity-[0.04]">
+        <svg className="absolute inset-0 w-full h-full opacity-[0.035] pointer-events-none">
           <filter id="cid-n">
             <feTurbulence
               type="fractalNoise"
               baseFrequency=".8"
-              numOctaves={2}
+              numOctaves={1}
               stitchTiles="stitch"
             />
             <feColorMatrix type="saturate" values="0" />
@@ -1205,21 +1224,16 @@ export function CheckInCrowdHero({
           >
             Book a Free Demo <span className="inline-block transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden="true">→</span>
           </a>
-          <a
-            className="btn inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
-            href={howItWorksHref}
-            onClick={(e) => {
-              if (onHowItWorks) {
-                e.preventDefault();
-                onHowItWorks();
-              }
-            }}
+          <button
+            type="button"
+            onClick={() => setVideoOpen(true)}
+            className="btn inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
           >
             <svg width="10" height="11" viewBox="0 0 11 12" fill="none" aria-hidden="true">
               <path d="M1.5 1.3 9.7 6l-8.2 4.7V1.3Z" fill="#041c2c" />
             </svg>
-            See How It Works
-          </a>
+            Watch Demo
+          </button>
         </div>
       </main>
 
@@ -1356,6 +1370,40 @@ export function CheckInCrowdHero({
 
       {/* Animated Check-In FX canvas */}
       <canvas className="fx absolute z-[5] inset-0 w-full h-full pointer-events-none" aria-hidden="true" />
+
+      {/* Demo Video Modal (YouTube Short 9:16) */}
+      {videoOpen && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-cid-navy/75 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Check-InID Demo Video"
+          onClick={() => setVideoOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-[360px] aspect-[9/16] max-h-[85dvh] rounded-3xl overflow-hidden bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-white/15"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setVideoOpen(false)}
+              aria-label="Close demo video"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-cid-navy/80 text-white border border-white/20 grid place-items-center cursor-pointer hover:bg-cid-emerald transition-colors"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </button>
+            <iframe
+              className="w-full h-full border-0"
+              src="https://www.youtube.com/embed/G4haA9vxdfw?autoplay=1&rel=0"
+              title="Check-InID Demo Video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
