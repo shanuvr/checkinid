@@ -421,7 +421,7 @@ export function App() {
       </div>
 
       {/* Floor 02: How It Works (normal vertical scroll) */}
-      <HowItWorksSection isActive={!showPreloader && !liftRide && currentFloor === "how-it-works"} />
+      <HowItWorksSection />
 
       {/* Floor 03: Features (normal vertical scroll) */}
       <FeaturesSection />

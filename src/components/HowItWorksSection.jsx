@@ -4,8 +4,11 @@
    + sleek horizontal connected 6-step timeline rail (100% clickable & auto-playing). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CheckInIdMark } from "./CheckInIdLogo";
 import { FeaturesConciergeSVG } from "./ReceptionCharacters";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [
   {
@@ -279,7 +282,7 @@ function PhonePreview({ step }) {
   }
 }
 
-export function HowItWorksSection({ isActive = true }) {
+export function HowItWorksSection() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const rootRef = useRef(null);
@@ -406,7 +409,7 @@ export function HowItWorksSection({ isActive = true }) {
     }
   }, []);
 
-  // Continuous ambient orbit ring + gentle chip float
+  // Continuous ambient orbit ring + gentle chip float + varied ScrollTrigger entrance
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
@@ -428,19 +431,15 @@ export function HowItWorksSection({ isActive = true }) {
         ease: "sine.inOut",
         stagger: 0.45,
       });
-    }, root);
 
-    return () => ctx.revert();
-  }, []);
-
-  // Crisp entrance animation triggered strictly when Floor 02 is actually visible
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !isActive) return undefined;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: {
+          trigger: root,
+          start: "top 75%",
+          once: true,
+        },
+      });
 
       tl.fromTo(
         ".hiw-rule",
@@ -498,7 +497,7 @@ export function HowItWorksSection({ isActive = true }) {
     }, root);
 
     return () => ctx.revert();
-  }, [isActive]);
+  }, []);
 
   // Crisp transition on active step change
   useEffect(() => {
