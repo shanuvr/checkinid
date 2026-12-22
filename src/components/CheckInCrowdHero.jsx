@@ -1035,7 +1035,7 @@ export function CheckInCrowdHero({
       </header>
 
       {/* Hero Copy — centered editorial layout */}
-      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-auto sm:mt-0 px-4 sm:px-6 pt-1.5 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
+      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-3 sm:mt-0 px-4 sm:px-6 pt-9 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
         <div className="ruled-kick inline-flex items-center justify-center gap-2.5 sm:gap-3.5 text-[9.5px] sm:text-[clamp(10.5px,1.4vh,12.5px)] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-cid-navy">
           <span className="rule w-6 sm:w-[clamp(28px,3.8vw,48px)] h-[2px] rounded bg-cid-emerald-bright opacity-85" aria-hidden="true" />
           <span className="kick-txt">Hotel Check-In, Simplified</span>
@@ -1079,9 +1079,9 @@ export function CheckInCrowdHero({
           <br />
           Zero app installation required.
         </p>
-        <div className="ctas flex items-center justify-center flex-wrap gap-2 sm:gap-3.5 mt-3 sm:mt-[clamp(16px,2.5vh,26px)]">
+        <div className="ctas flex items-center justify-center flex-nowrap sm:flex-wrap gap-2 sm:gap-3.5 mt-3.5 sm:mt-[clamp(16px,2.5vh,26px)] w-full max-w-[360px] sm:max-w-none">
           <a
-            className="btn group inline-flex items-center justify-center gap-2 h-[42px] sm:h-[clamp(44px,5.8vh,50px)] px-[18px] sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[13.5px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
+            className="btn group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
             style={{ background: "linear-gradient(180deg,#057a55 0%,#046245 100%)" }}
             href={demoHref}
             onClick={(e) => {
@@ -1094,7 +1094,7 @@ export function CheckInCrowdHero({
             Book a Free Demo <span className="inline-block transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden="true">→</span>
           </a>
           <a
-            className="btn inline-flex items-center justify-center gap-2 h-[42px] sm:h-[clamp(44px,5.8vh,50px)] px-[18px] sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[13.5px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
+            className="btn inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
             href={howItWorksHref}
             onClick={(e) => {
               if (onHowItWorks) {
@@ -1103,7 +1103,7 @@ export function CheckInCrowdHero({
               }
             }}
           >
-            <svg width="11" height="12" viewBox="0 0 11 12" fill="none" aria-hidden="true">
+            <svg width="10" height="11" viewBox="0 0 11 12" fill="none" aria-hidden="true">
               <path d="M1.5 1.3 9.7 6l-8.2 4.7V1.3Z" fill="#041c2c" />
             </svg>
             See How It Works
