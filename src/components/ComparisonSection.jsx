@@ -302,7 +302,7 @@ export function ComparisonSection() {
                                                               ref={(el) => {
                                                                 fastBadgesRef.current[i] = el;
                                                               }}
-                                                              className="absolute -top-2 right-0.5 w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-cid-emerald-bright text-white grid place-items-center text-[9px] sm:text-[12px] font-bold shadow-[0_0_0_2px_#041c2c,0_6px_14px_rgba(16,185,129,.65)] scale-0 opacity-0"
+                                                              className="absolute -top-2 right-0.5 w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-cid-emerald-bright text-white grid place-items-center text-[9px] sm:text-[12px] font-bold shadow-[0_0_0_2px_#041c2c,0_6px_14px_rgba(16,185,129,.65)] opacity-0"
                                                             >
                                                               ✓
                                                             </span>

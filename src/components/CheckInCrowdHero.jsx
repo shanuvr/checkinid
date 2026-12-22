@@ -3,7 +3,6 @@
    pass arcs from the beacon to the front guest, they receive their emerald verified badge,
    and smoothly stroll past the desk to their room while the line steps forward. */
 import { useEffect, useRef, useState } from "react";
-import { animate } from "motion";
 import gsap from "gsap";
 import { CheckInIdLogo, CheckInIdMark } from "./CheckInIdLogo";
 import {
@@ -20,62 +19,68 @@ const DEFAULT_DATA = [
   {
     tag: "Returning",
     tc: "route",
-    signal: "Arjun & family arrived at reception",
-    lab: "Check-InID · Memory",
-    line: "Saved profile ready — verify OTP to confirm",
+    signal: "Welcome back, Arjun Mehta",
+    lab: "Profile Found",
+    line: "OTP received · Checked in",
     rtag: "Room 304",
     rc: "route",
-    reply: "OTP verified · Straight to room",
+    reply: "Checked in with 1 tap",
+  },
+  {
+    tag: "OTP",
+    tc: "plain",
+    signal: "Meera Nair verified phone",
+    lab: "OTP Received",
+    line: "Saved family details ready",
+    rtag: "Checked In",
+    rc: "route",
+    reply: "3 guests · 1-tap check-in",
+  },
+  {
+    tag: "1-Tap",
+    tc: "route",
+    signal: "Rohan opened WhatsApp link",
+    lab: "Existing Guest",
+    line: "ID on file · Verify & confirm",
+    rtag: "Approved",
+    rc: "route",
+    reply: "Straight to Room 208",
   },
   {
     tag: "Family",
     tc: "caution",
-    signal: "Meera Nair checking in with 3 guests",
-    lab: "ID + Live Selfie",
-    line: "All 4 family members added in one flow",
-    rtag: "Approved",
+    signal: "Priya & family scanned QR",
+    lab: "One Flow",
+    line: "All members added together",
+    rtag: "Ready",
     rc: "route",
-    reply: "Front desk approved in 1 click",
-  },
-  {
-    tag: "WhatsApp",
-    tc: "plain",
-    signal: "Rohan opened check-in link at the gate",
-    lab: "Stay Portal · Ready",
-    line: "Room, Wi-Fi details & digital invoice shared",
-    rtag: "Checked In",
-    rc: "route",
-    reply: "Balance settled via PhonePe UPI",
+    reply: "Room & Wi-Fi unlocked",
   },
   {
     tag: "Checkout",
     tc: "caution",
-    signal: "Priya tapped 1-tap self-checkout",
-    lab: "Checkout · Guided",
-    line: "Room condition video & invoice attached",
+    signal: "Vikram tapped self-checkout",
+    lab: "1-Tap Done",
+    line: "Digital invoice & UPI settled",
     rtag: "Complete",
     rc: "route",
-    reply: "Checkout done · Google review prompt sent",
-  },
-  {
-    tag: "JOYS Stay",
-    tc: "route",
-    signal: "Vikram scanned QR at front desk",
-    lab: "White-Label · QR",
-    line: "Branded check-in under hotel’s own name",
-    rtag: "Room 208",
-    rc: "route",
-    reply: "Welcome to JOYS Stay · Wi-Fi unlocked",
+    reply: "Thanks for staying!",
   },
 ];
 
-/* Initial guest slots: 4 standing in queue (left -> desk), 1 checked-in strolling right */
+/* Balanced hospitality scene: 2 calmly spaced arriving guests on the left &
+   1 verified guest strolling smoothly toward the lift on the right. */
 const INITIAL_GUESTS = [
   { id: 1, compIdx: 1, role: "queue", slot: 0 }, // Woman with sand suitcase & phone (front)
   { id: 2, compIdx: 2, role: "queue", slot: 1 }, // Family (parent + child)
-  { id: 3, compIdx: 0, role: "queue", slot: 2 }, // Business traveler
-  { id: 4, compIdx: 3, role: "queue", slot: 3 }, // Backpacker
-  { id: 5, compIdx: 4, role: "leaving", initialX: 73 }, // Returning guest heading to room
+  { id: 3, compIdx: 4, role: "leaving", initialX: 73 }, // Verified guest heading to lift
+];
+
+const GREETINGS = [
+  "Welcome in!",
+  "Enjoy your stay!",
+  "All set · Room 304",
+  "Have a lovely stay!",
 ];
 
 
@@ -101,7 +106,6 @@ export function CheckInCrowdHero({
     const $ = (s) => root.querySelector(s);
     const frozen =
       !!navigator.webdriver || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const A = frozen ? null : animate;
 
     const fx = $(".fx");
     const g = fx.getContext("2d");
@@ -142,16 +146,17 @@ export function CheckInCrowdHero({
     const al = (o) => `rgba(${AC},${o})`;
     const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
-    /* Responsive queue X positions (in % of width) leading up to the center desk */
-    const getSlotX = (slot) => {
-      if (W < 640) return [24.5, 10.5, -5, -21][slot] ?? -21;
-      if (W < 1024) return [31, 21, 11, 2][slot] ?? -10;
-      return [34, 24.5, 15.5, 7][slot] ?? -8;
+    /* Responsive 2-guest arrival spots (in % of width) with generous open lobby space */
+    const getSlotX = (slot = 0) => {
+      if (W < 640) return [28, 11][slot] ?? -14;
+      if (W < 1024) return [30, 18][slot] ?? -12;
+      return [32, 20.5][slot] ?? -12;
     };
 
     /* Live physics state for each guest */
     let nextId = 100;
-    let compCursor = 5;
+    let compCursor = 3;
+    let greetIdx = 0;
     const stateMap = new Map();
     INITIAL_GUESTS.forEach((item, idx) => {
       const startX =
@@ -216,20 +221,26 @@ export function CheckInCrowdHero({
     let comp = null;
     let active = null; // { guestId, d, t0, st }
     let di = 0;
-    let nextCheckInAt = 1.0;
+    let nextCheckInAt = 0.2;
+
+    /* Initialize hidden bubble states strictly via GSAP (avoids Tailwind v4 standalone scale-0 conflict) */
+    gsap.set([tbox, cbox], { scale: 0, opacity: 0, transformOrigin: "50% 100%" });
 
     const pop = (el, on) => {
-      if (A) {
-        A(
+      if (!el) return;
+      gsap.killTweensOf(el);
+      if (frozen) {
+        gsap.set(el, { scale: on ? 1 : 0, opacity: on ? 1 : 0, rotateX: 0 });
+        return;
+      }
+      if (on) {
+        gsap.fromTo(
           el,
-          { scale: on ? [0, 1] : [1, 0], opacity: on ? [0, 1] : [1, 0] },
-          on
-            ? { type: "spring", stiffness: 420, damping: 22 }
-            : { duration: 0.2 }
+          { scale: 0, opacity: 0, rotateX: 0 },
+          { scale: 1, opacity: 1, rotateX: 0, duration: 0.34, ease: "back.out(1.7)" }
         );
       } else {
-        el.style.transform = `scale(${on ? 1 : 0})`;
-        el.style.opacity = on ? "1" : "0";
+        gsap.to(el, { scale: 0, opacity: 0, duration: 0.2, ease: "power2.in" });
       }
     };
 
@@ -238,34 +249,54 @@ export function CheckInCrowdHero({
         tbox.className = "tbox reply";
         tbox.innerHTML = `<span class="tg ${d.rc}">${d.rtag}</span>${d.reply}`;
       };
-      if (A) {
-        A(tbox, { rotateX: [0, 90] }, { duration: 0.14, ease: "easeIn" }).then(() => {
-          set();
-          A(
-            tbox,
-            { rotateX: [-90, 0] },
-            { type: "spring", stiffness: 480, damping: 20 }
-          );
-        });
-      } else {
+      gsap.killTweensOf(tbox);
+      if (frozen) {
         set();
+        gsap.set(tbox, { scale: 1, opacity: 1, rotateX: 0 });
+        return;
       }
+      gsap
+        .timeline()
+        .to(tbox, {
+          rotateX: 90,
+          duration: 0.14,
+          ease: "power2.in",
+          transformPerspective: 600,
+        })
+        .call(set)
+        .fromTo(
+          tbox,
+          { rotateX: -90, scale: 1, opacity: 1 },
+          {
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.34,
+            ease: "back.out(1.7)",
+            transformPerspective: 600,
+          }
+        );
     };
 
     const hopGuest = (id) => {
+      if (frozen) return;
       const wrap = guestElsRef.current[id];
       const inner = wrap?.querySelector(".guest-inner");
-      if (A && inner) {
-        A(
-          inner,
-          { y: [0, -18, 0], scale: [1, 1.04, 1] },
-          { duration: 0.55, ease: [0.3, 0, 0.3, 1] }
-        );
-      }
+      if (!inner) return;
+      gsap.killTweensOf(inner);
+      gsap
+        .timeline()
+        .to(inner, { y: -18, scale: 1.04, duration: 0.22, ease: "power2.out" })
+        .to(inner, { y: 0, scale: 1, duration: 0.34, ease: "bounce.out" });
     };
 
     const bumpBeacon = (k) => {
-      if (A) A(btile, { scale: [1, k, 1] }, { duration: 0.45, ease: [0.3, 0, 0.2, 1] });
+      if (frozen || !btile) return;
+      gsap.killTweensOf(btile);
+      gsap
+        .timeline()
+        .to(btile, { scale: k, duration: 0.18, ease: "power2.out" })
+        .to(btile, { scale: 1, duration: 0.28, ease: "back.out(2)" });
     };
 
     const hitPhrase = (cls) => {
@@ -277,6 +308,73 @@ export function CheckInCrowdHero({
       el.classList.add("hit");
     };
 
+    /* Hotel concierge warm wave & greeting pill handles */
+    const conciergeArm = root.querySelector("[data-concierge-arm]");
+    const conciergeHead = root.querySelector("[data-concierge-head]");
+    const greetPill = root.querySelector("[data-concierge-greet]");
+    if (greetPill) {
+      gsap.set(greetPill, { scale: 0.85, opacity: 0 });
+    }
+
+    const waveConcierge = (msg) => {
+      if (frozen) return;
+      if (conciergeArm) {
+        gsap.killTweensOf(conciergeArm);
+        gsap
+          .timeline()
+          .to(conciergeArm, {
+            rotation: -26,
+            svgOrigin: "181 65",
+            duration: 0.22,
+            ease: "power2.out",
+          })
+          .to(conciergeArm, {
+            rotation: 12,
+            svgOrigin: "181 65",
+            duration: 0.22,
+            ease: "sine.inOut",
+          })
+          .to(conciergeArm, {
+            rotation: -22,
+            svgOrigin: "181 65",
+            duration: 0.22,
+            ease: "sine.inOut",
+          })
+          .to(conciergeArm, {
+            rotation: 0,
+            svgOrigin: "181 65",
+            duration: 0.32,
+            ease: "power2.out",
+          });
+      }
+      if (conciergeHead) {
+        gsap.killTweensOf(conciergeHead);
+        gsap
+          .timeline()
+          .to(conciergeHead, { y: -2.2, rotation: -3, svgOrigin: "197 46", duration: 0.22, ease: "power2.out" })
+          .to(conciergeHead, { y: 0, rotation: 0, svgOrigin: "197 46", duration: 0.35, ease: "power2.out" });
+      }
+      if (greetPill) {
+        if (msg) greetPill.textContent = msg;
+        gsap.killTweensOf(greetPill);
+        gsap
+          .timeline()
+          .fromTo(
+            greetPill,
+            { scale: 0.78, opacity: 0, y: 6 },
+            { scale: 1, opacity: 1, y: 0, duration: 0.32, ease: "back.out(1.7)" }
+          )
+          .to(greetPill, {
+            scale: 0.88,
+            opacity: 0,
+            y: -4,
+            duration: 0.26,
+            delay: 1.55,
+            ease: "power2.in",
+          });
+      }
+    };
+
     const advanceQueue = (checkedInId) => {
       const checked = stateMap.get(checkedInId);
       if (checked) {
@@ -285,7 +383,7 @@ export function CheckInCrowdHero({
         checked.done = true;
       }
 
-      // Shift waiting guests forward by 1 spot
+      // Shift the second arriving guest calmly forward to the front spot
       for (const gs of stateMap.values()) {
         if (gs.role === "queue") {
           gs.slot -= 1;
@@ -293,18 +391,18 @@ export function CheckInCrowdHero({
         }
       }
 
-      // Add a fresh arriving guest at the back of the line (slot 3)
+      // Add a fresh arriving guest cleanly at slot 1
       const newId = nextId++;
       const newGuest = {
         id: newId,
         compIdx: compCursor++ % GUEST_TYPE_COUNT,
         role: "queue",
-        slot: 3,
+        slot: 1,
       };
       stateMap.set(newId, {
         ...newGuest,
-        x: -10,
-        targetX: getSlotX(3),
+        x: -14,
+        targetX: getSlotX(1),
         ph: Math.random() * 6.283,
         done: false,
       });
@@ -385,7 +483,7 @@ export function CheckInCrowdHero({
       g.strokeStyle = COL;
       g.lineCap = "round";
 
-      if (a < 3.6) {
+      if (a < 3.05) {
         const R = 28;
         const k = Math.min(1, a / 0.5);
         const e = 1 - Math.pow(1 - k, 3);
@@ -403,7 +501,7 @@ export function CheckInCrowdHero({
       if (a < 5.9) {
         g.save();
         g.lineWidth = 1.3;
-        if (a < 3.6) {
+        if (a < 3.05) {
           g.globalAlpha = 0.55;
           g.setLineDash([3, 6]);
           g.lineDashOffset = -now * 24;
@@ -414,8 +512,8 @@ export function CheckInCrowdHero({
         }
         g.restore();
       }
-      if (a >= 2.75 && a < 3.6) {
-        const u = ease((a - 2.75) / 0.85);
+      if (a >= 2.2 && a < 3.05) {
+        const u = ease((a - 2.2) / 0.85);
         g.save();
         g.shadowColor = al(0.75);
         g.shadowBlur = 12;
@@ -438,11 +536,11 @@ export function CheckInCrowdHero({
           q[0],
           q[1],
           Math.atan2(q2[1] - q[1], Math.abs(q2[0] - q[0]) || 1e-6) * 0.55,
-          Math.min(1, (a - 2.75) / 0.15)
+          Math.min(1, (a - 2.2) / 0.15)
         );
       }
-      if (a >= 3.6 && a < 4.25) {
-        const k = (a - 3.6) / 0.65;
+      if (a >= 3.05 && a < 3.7) {
+        const k = (a - 3.05) / 0.65;
         const e = 1 - Math.pow(1 - k, 3);
         g.save();
         g.globalAlpha = 1 - k;
@@ -452,8 +550,8 @@ export function CheckInCrowdHero({
         g.stroke();
         g.restore();
       }
-      if (a >= 5.0 && a < 5.7) {
-        const u = 1 - ease((a - 5.0) / 0.7);
+      if (a >= 4.4 && a < 5.1) {
+        const u = 1 - ease((a - 4.4) / 0.7);
         const q = B(u);
         g.save();
         g.globalAlpha = 1;
@@ -617,12 +715,12 @@ export function CheckInCrowdHero({
         }
       });
 
-      /* Start next check-in when front guest (slot 0) has arrived at the desk */
+      /* Start next check-in promptly when front guest (slot 0) is near the desk */
       if (!active && now >= nextCheckInAt) {
         const front = Array.from(stateMap.values()).find(
           (gs) => gs.role === "queue" && gs.slot === 0
         );
-        if (front && Math.abs(front.x - front.targetX) < 0.8) {
+        if (front && Math.abs(front.x - front.targetX) < 4.5) {
           active = { guestId: front.id, d: data[di++ % data.length], t0: now, st: 0 };
         }
       }
@@ -636,20 +734,20 @@ export function CheckInCrowdHero({
           const a = now - active.t0;
           const d = active.d;
 
-          if (active.st < 1 && a >= 0.7) {
+          if (active.st < 1 && a >= 0.15) {
             active.st = 1;
             tbox.className = "tbox";
             tbox.innerHTML = `<span class="tg ${d.tc}">${d.tag}</span>${d.signal}`;
             pop(tbox, true);
           }
-          if (active.st < 2 && a >= 1.55) {
+          if (active.st < 2 && a >= 0.8) {
             active.st = 2;
             comp = { d, t0: now, n: -1 };
             clab.textContent = d.lab;
             ctxt.textContent = "";
             pop(cbox, true);
           }
-          if (active.st < 3 && a >= 2.75) {
+          if (active.st < 3 && a >= 2.2) {
             active.st = 3;
             if (comp) {
               pop(cbox, false);
@@ -658,28 +756,30 @@ export function CheckInCrowdHero({
             bumpBeacon(1.16);
             hitPhrase("p1");
           }
-          if (active.st < 4 && a >= 3.6) {
+          if (active.st < 4 && a >= 3.05) {
             active.st = 4;
             gs.done = true;
             hopGuest(gs.id);
+            waveConcierge(GREETINGS[greetIdx++ % GREETINGS.length]);
           }
-          if (active.st < 5 && a >= 4.25) {
+          if (active.st < 5 && a >= 3.65) {
             active.st = 5;
             flipBubble(d);
             hitPhrase("p2");
           }
-          if (active.st < 6 && a >= 5.25) {
+          if (active.st < 6 && a >= 4.8) {
             active.st = 6;
             bumpBeacon(1.1);
           }
-          if (active.st < 7 && a >= 6.1) {
+          if (active.st < 7 && a >= 6.0) {
             active.st = 7;
             pop(tbox, false);
             advanceQueue(gs.id);
+            waveConcierge("Enjoy your stay!");
           }
-          if (a >= 6.5) {
+          if (a >= 6.35) {
             active = null;
-            nextCheckInAt = now + 0.9;
+            nextCheckInAt = now + 0.35;
           } else {
             const gRect = el.getBoundingClientRect();
             const hx = gRect.left - rRect.left + gRect.width * 0.56;
@@ -718,7 +818,18 @@ export function CheckInCrowdHero({
     let raf = 0;
 
     if (frozen) {
-      tick(0.2, 0.016);
+      const sample = data[0];
+      active = { guestId: INITIAL_GUESTS[0].id, d: sample, t0: 0, st: 2 };
+      tbox.className = "tbox";
+      tbox.innerHTML = `<span class="tg ${sample.tc}">${sample.tag}</span>${sample.signal}`;
+      clab.textContent = sample.lab;
+      ctxt.textContent = sample.line;
+      gsap.set([tbox, cbox], { scale: 1, opacity: 1 });
+      if (greetPill) {
+        greetPill.textContent = GREETINGS[0];
+        gsap.set(greetPill, { scale: 1, opacity: 1 });
+      }
+      tick(2.4, 0.016);
       const p1 = $(".p1");
       if (p1) p1.classList.add("lit");
     } else {
@@ -737,6 +848,7 @@ export function CheckInCrowdHero({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      gsap.killTweensOf([tbox, cbox, btile, conciergeArm, conciergeHead, greetPill].filter(Boolean));
       tip.remove();
     };
   }, [data]);
@@ -956,7 +1068,7 @@ export function CheckInCrowdHero({
       <header className="nav relative z-10 shrink-0 pt-[env(safe-area-inset-top,0px)] h-[calc(54px+env(safe-area-inset-top,0px))] sm:h-[clamp(54px,7.2vh,66px)]">
         <div className="max-w-[1240px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <a className="brand inline-flex items-center shrink-0 no-underline text-inherit" href="#" aria-label="Check-InID Home">
-            <CheckInIdLogo size={30} />
+            <CheckInIdLogo className="h-[42px] sm:h-[52px]" />
           </a>
           <nav className="links hidden lg:flex gap-8 text-[14px] font-medium text-cid-ink" aria-label="Primary">
             <a
@@ -1145,11 +1257,18 @@ export function CheckInCrowdHero({
           </div>
         ))}
 
-        {/* Center boutique hotel reception desk with concierge & QR standee */}
+        {/* Center boutique hotel reception desk with waving concierge & QR standee */}
         <div
-          className="desk-wrap absolute z-[3] left-1/2 -translate-x-1/2 bottom-[calc(var(--m-floor)-5px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)-8px)] w-[clamp(142px,39vw,178px)] sm:w-[clamp(250px,42vh,390px)] aspect-[360/156] sm:aspect-auto sm:h-[clamp(108px,18.2vh,169px)] pointer-events-none"
+          className="desk-wrap absolute z-[3] left-[62%] sm:left-1/2 -translate-x-1/2 bottom-[calc(var(--m-floor)-5px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)-8px)] w-[clamp(142px,39vw,178px)] sm:w-[clamp(250px,42vh,390px)] aspect-[360/156] sm:aspect-auto sm:h-[clamp(108px,18.2vh,169px)] pointer-events-none"
           aria-hidden="true"
         >
+          {/* Warm concierge greeting pill */}
+          <div
+            data-concierge-greet="true"
+            className="absolute left-[58%] -top-[7px] sm:-top-[14px] -translate-x-1/2 px-1.5 py-[1.5px] sm:px-3 sm:py-1 rounded-full bg-white/95 border border-cid-emerald/25 shadow-[0_8px_20px_-10px_rgba(4,28,44,.28)] text-[7px] sm:text-[11px] font-semibold text-cid-navy whitespace-nowrap opacity-0 pointer-events-none"
+          >
+            Welcome in!
+          </div>
           <ReceptionDeskScene />
         </div>
 
@@ -1163,7 +1282,7 @@ export function CheckInCrowdHero({
 
         {/* Quiet architectural floor cues */}
         <span className="hidden sm:block absolute z-[3] left-[clamp(16px,6vw,72px)] bottom-[clamp(6px,1.2vh,12px)] text-[10.5px] font-semibold tracking-[0.1em] uppercase text-cid-navy/42 pointer-events-none whitespace-nowrap" aria-hidden="true">
-          Arriving guests →
+          No queues · Check in on phone →
         </span>
         <span className="hidden sm:block absolute z-[3] right-[clamp(16px,6vw,72px)] bottom-[clamp(6px,1.2vh,12px)] text-[10.5px] font-semibold tracking-[0.1em] uppercase text-cid-navy/42 pointer-events-none whitespace-nowrap" aria-hidden="true">
           To rooms · Lift ↑
@@ -1209,7 +1328,7 @@ export function CheckInCrowdHero({
 
         {/* Center Check-InID Beacon anchored directly above reception desk */}
         <div
-          className="beacon absolute z-[6] left-1/2 -translate-x-1/2 bottom-[calc(var(--m-floor)+78px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)+clamp(108px,18.2vh,169px)+12px)] w-[42px] h-[42px] sm:w-[clamp(44px,6vh,52px)] sm:h-[clamp(44px,6vh,52px)]"
+          className="beacon absolute z-[6] left-[62%] sm:left-1/2 -translate-x-1/2 bottom-[calc(var(--m-floor)+78px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)+clamp(108px,18.2vh,169px)+12px)] w-[42px] h-[42px] sm:w-[clamp(44px,6vh,52px)] sm:h-[clamp(44px,6vh,52px)]"
           aria-hidden="true"
         >
           <div
@@ -1222,12 +1341,12 @@ export function CheckInCrowdHero({
 
         {/* Live typing status pill directly above anchored beacon */}
         <div
-          className="absolute z-[7] left-1/2 bottom-[calc(var(--m-floor)+128px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)+clamp(108px,18.2vh,169px)+clamp(44px,6vh,52px)+22px)] pointer-events-none"
+          className="absolute z-[13] left-[62%] sm:left-1/2 bottom-[calc(var(--m-floor)+128px)] sm:bottom-[calc(clamp(24px,4.5vh,42px)+clamp(108px,18.2vh,169px)+clamp(44px,6vh,52px)+22px)] pointer-events-none"
           aria-hidden="true"
         >
           <div className="absolute left-0 bottom-0 -translate-x-1/2 w-max">
-            <div className="cbox flex items-center gap-[5px] sm:gap-2 h-[25px] sm:h-[clamp(26px,3.6vh,30px)] pl-1 pr-[9px] sm:pl-[5px] sm:pr-3 rounded-full bg-white/95 border border-cid-navy/8 shadow-[0_14px_30px_-14px_rgba(4,28,44,.28)] text-[10px] sm:text-[clamp(11px,1.5vh,12.5px)] max-w-[92vw] sm:max-w-none overflow-hidden text-ellipsis text-cid-navy whitespace-nowrap scale-0 origin-bottom">
-              <span className="lab h-[17px] leading-[17px] px-1.5 text-[9px] sm:h-[clamp(18px,2.4vh,20px)] sm:leading-[clamp(18px,2.4vh,20px)] sm:px-2 sm:text-[clamp(9.5px,1.25vh,10.5px)] rounded-full bg-cid-mint text-cid-emerald-dark font-mono font-medium" />
+            <div className="cbox flex items-center gap-[3px] sm:gap-2 h-[18px] sm:h-[clamp(26px,3.6vh,30px)] pl-[3px] pr-[5px] sm:pl-[5px] sm:pr-3 rounded-full bg-white/95 border border-cid-navy/8 shadow-[0_14px_30px_-14px_rgba(4,28,44,.28)] text-[7.5px] sm:text-[clamp(11px,1.5vh,12.5px)] max-w-[78vw] sm:max-w-none overflow-hidden text-ellipsis text-cid-navy whitespace-nowrap opacity-0 origin-bottom">
+              <span className="lab h-[12px] leading-[12px] px-[4px] text-[6.5px] sm:h-[clamp(18px,2.4vh,20px)] sm:leading-[clamp(18px,2.4vh,20px)] sm:px-2 sm:text-[clamp(9.5px,1.25vh,10.5px)] rounded-full bg-cid-mint text-cid-emerald-dark font-mono font-medium" />
               <span className="txt" />
               <i className="cid-caret w-[1.5px] h-[13px] -ml-[5px] bg-cid-emerald" />
             </div>

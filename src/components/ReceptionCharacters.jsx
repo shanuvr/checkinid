@@ -341,19 +341,34 @@ export function ReceptionDeskScene({ className = "" }) {
         <rect x="304" y="114" width="32" height="6" rx="3" fill="#d9cbb7" />
       </g>
 
-      {/* Friendly Hotel Concierge standing behind the desk (facing guests left) */}
+      {/* Friendly Hotel Concierge standing behind the desk (waves & greets guests) */}
       <g>
+        {/* Articulated greeting arm pivoted cleanly at left shoulder (181, 65) */}
+        <g data-concierge-arm="true">
+          <path
+            d="M181 65 L168 54"
+            stroke="#083344"
+            strokeWidth="7.2"
+            strokeLinecap="round"
+          />
+          <circle cx="166.5" cy="52.5" r="4" fill="#e2b492" />
+        </g>
+        {/* Matching shoulder joint cap so the arm never separates when waving */}
+        <circle cx="181" cy="65" r="4" fill="#083344" />
+        {/* Torso & uniform */}
         <path d="M180 62 C180 54, 214 54, 214 62 L214 96 L180 96 Z" fill="#083344" />
         <path d="M192 56 L202 56 L197 74 Z" fill="#f8fffe" />
         {/* Tiny emerald lanyard/badge */}
         <path d="M194 56 L197 76 L200 56" fill="none" stroke="#10b981" strokeWidth="1.6" />
-        {/* Head */}
-        <rect x="193" y="47" width="8" height="9" rx="3" fill="#e2b492" />
-        <circle cx="197" cy="37" r="11.5" fill="#e2b492" />
-        <path d="M185.5 36 C185 24, 209 23.5, 208.5 35 C204 29, 191 29, 185.5 36 Z" fill="#1e242b" />
-        <circle cx="191.2" cy="36.5" r="1.35" fill="#041c2c" />
-        <circle cx="196.8" cy="36.5" r="1.3" fill="#041c2c" />
-        <path d="M190.5 41 Q193.5 43.8 196.8 41.2" fill="none" stroke="#041c2c" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.72" />
+        {/* Head group for gentle friendly nod */}
+        <g data-concierge-head="true">
+          <rect x="193" y="47" width="8" height="9" rx="3" fill="#e2b492" />
+          <circle cx="197" cy="37" r="11.5" fill="#e2b492" />
+          <path d="M185.5 36 C185 24, 209 23.5, 208.5 35 C204 29, 191 29, 185.5 36 Z" fill="#1e242b" />
+          <circle cx="191.2" cy="36.5" r="1.35" fill="#041c2c" />
+          <circle cx="196.8" cy="36.5" r="1.3" fill="#041c2c" />
+          <path d="M190.5 41 Q193.5 43.8 196.8 41.2" fill="none" stroke="#041c2c" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.72" />
+        </g>
       </g>
 
       {/* Monitor facing staff */}

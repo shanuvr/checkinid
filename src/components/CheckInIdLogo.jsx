@@ -59,16 +59,14 @@ export function CheckInIdMark({ size = 28, className = "" }) {
   );
 }
 
-export function CheckInIdLogo({ size = 30, className = "" }) {
+export function CheckInIdLogo({ className = "h-8 sm:h-10" }) {
   return (
-    <span
-      className={`inline-flex items-center gap-2 font-sans text-[21px] font-bold tracking-[-0.025em] leading-none text-cid-navy ${className}`}
-    >
-      <CheckInIdMark size={size} />
-      <span>
-        Check-In<span className="text-cid-emerald">ID</span>
-      </span>
-    </span>
+    <img
+      src="/Check-InIDLogo.png"
+      alt="Check-InID — Hotel Check-In, Simplified"
+      className={`w-auto object-contain block select-none ${className}`}
+      draggable={false}
+    />
   );
 }
 

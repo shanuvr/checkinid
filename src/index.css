@@ -74,10 +74,10 @@
 
 /* Dynamic JS-created guest checkmark & speech bubble */
 .cid-hero .guest.done .ok { @apply scale-100; }
-.cid-hero .tip { @apply absolute z-[6] left-0 top-0 pointer-events-none will-change-transform; }
+.cid-hero .tip { @apply absolute z-[12] left-0 top-0 pointer-events-none will-change-transform; }
 .cid-hero .tip .cen { @apply absolute left-0 bottom-0 -translate-x-1/2 w-max; }
 .cid-hero .tbox {
-  @apply relative flex items-center gap-[7px] h-[clamp(30px,4.2vh,34px)] pl-1.5 pr-[11px] rounded-[11px] bg-white border border-cid-navy/8 text-[clamp(11px,1.5vh,12.5px)] font-semibold text-cid-navy whitespace-nowrap scale-0 origin-bottom;
+  @apply relative flex items-center gap-[7px] h-[clamp(30px,4.2vh,34px)] pl-1.5 pr-[11px] rounded-[11px] bg-white border border-cid-navy/8 text-[clamp(11px,1.5vh,12.5px)] font-semibold text-cid-navy whitespace-nowrap origin-bottom;
   box-shadow: 0 18px 40px -16px rgba(4, 28, 44, .32), 0 2px 6px -2px rgba(4, 28, 44, .1);
 }
 .cid-hero .tbox::after {
@@ -90,8 +90,8 @@
 .cid-hero .tg.route { @apply text-cid-emerald-dark bg-[#ccfbf1]; }
 .cid-hero .tg.plain { @apply text-cid-navy bg-[#e6f0f5]; }
 @media (max-width: 640px) {
-  .cid-hero .tbox { @apply h-[27px] pl-[5px] pr-[9px] gap-[5px] text-[10px] rounded-[9px]; }
-  .cid-hero .tg { @apply h-[17px] px-[5px] text-[9px] rounded-[5px]; }
+  .cid-hero .tbox { @apply h-[20px] pl-[4px] pr-[6px] gap-[3px] text-[7.5px] rounded-[6px]; }
+  .cid-hero .tg { @apply h-[12px] px-[3.5px] text-[6.5px] rounded-[3px]; }
 }
 
 /* Elevator jambs & door metallic textures */
