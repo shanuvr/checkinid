@@ -3,6 +3,7 @@
    pass arcs from the beacon to the front guest, they receive their emerald verified badge,
    and smoothly stroll past the desk to their room while the line steps forward. */
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { CheckInIdLogo, CheckInIdMark } from "./CheckInIdLogo";
 import {
@@ -93,6 +94,7 @@ export function CheckInCrowdHero({
   onHowItWorks,
   onFeatures,
   onContact,
+  onModalChange,
   className = "",
 }) {
   const rootRef = useRef(null);
@@ -107,13 +109,20 @@ export function CheckInCrowdHero({
   }, [isActive]);
 
   useEffect(() => {
+    onModalChange?.(videoOpen);
     if (!videoOpen) return undefined;
     const onKeyDown = (e) => {
       if (e.key === "Escape") setVideoOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [videoOpen]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [videoOpen, onModalChange]);
+
+  useEffect(() => {
+    return () => onModalChange?.(false);
+  }, [onModalChange]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -1084,7 +1093,7 @@ export function CheckInCrowdHero({
       </div>
 
       {/* Navigation */}
-      <header className="nav relative z-10 shrink-0 pt-[env(safe-area-inset-top,0px)] h-[calc(54px+env(safe-area-inset-top,0px))] sm:h-[clamp(54px,7.2vh,66px)]">
+      <header className="nav relative z-[25] shrink-0 pt-[env(safe-area-inset-top,0px)] h-[calc(54px+env(safe-area-inset-top,0px))] sm:h-[clamp(54px,7.2vh,66px)]">
         <div className="max-w-[1240px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <a className="brand inline-flex items-center shrink-0 no-underline text-inherit" href="#" aria-label="Check-InID Home">
             <CheckInIdLogo className="h-[42px] sm:h-[52px]" />
@@ -1166,7 +1175,7 @@ export function CheckInCrowdHero({
       </header>
 
       {/* Hero Copy — centered editorial layout */}
-      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-6 sm:mt-0 px-4 sm:px-6 pt-14 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
+      <main className="hero relative z-[20] shrink-0 w-full max-w-[960px] mx-auto mt-6 sm:mt-0 px-4 sm:px-6 pt-14 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
         <div className="ruled-kick inline-flex items-center justify-center gap-2.5 sm:gap-3.5 text-[9.5px] sm:text-[clamp(10.5px,1.4vh,12.5px)] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-cid-navy">
           <span className="rule w-6 sm:w-[clamp(28px,3.8vw,48px)] h-[2px] rounded bg-cid-emerald-bright opacity-85" aria-hidden="true" />
           <span className="kick-txt">Hotel Check-In, Simplified</span>
@@ -1210,9 +1219,9 @@ export function CheckInCrowdHero({
           <br />
           Zero app installation required.
         </p>
-        <div className="ctas flex items-center justify-center flex-nowrap sm:flex-wrap gap-2 sm:gap-3.5 mt-3.5 sm:mt-[clamp(16px,2.5vh,26px)] w-full max-w-[360px] sm:max-w-none">
+        <div className="ctas relative z-10 flex items-center justify-center flex-nowrap sm:flex-wrap gap-2 sm:gap-3.5 mt-3.5 sm:mt-[clamp(16px,2.5vh,26px)] w-full max-w-[360px] sm:max-w-none">
           <a
-            className="btn group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
+            className="btn group relative z-10 touch-manipulation inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
             style={{ background: "linear-gradient(180deg,#057a55 0%,#046245 100%)" }}
             href={demoHref}
             onClick={(e) => {
@@ -1227,7 +1236,7 @@ export function CheckInCrowdHero({
           <button
             type="button"
             onClick={() => setVideoOpen(true)}
-            className="btn inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
+            className="btn relative z-10 touch-manipulation select-none inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
           >
             <svg width="10" height="11" viewBox="0 0 11 12" fill="none" aria-hidden="true">
               <path d="M1.5 1.3 9.7 6l-8.2 4.7V1.3Z" fill="#041c2c" />
@@ -1371,39 +1380,43 @@ export function CheckInCrowdHero({
       {/* Animated Check-In FX canvas */}
       <canvas className="fx absolute z-[5] inset-0 w-full h-full pointer-events-none" aria-hidden="true" />
 
-      {/* Demo Video Modal (YouTube Short 9:16) */}
-      {videoOpen && (
-        <div
-          className="fixed inset-0 z-[1000] flex items-center justify-center bg-cid-navy/75 backdrop-blur-sm p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Check-InID Demo Video"
-          onClick={() => setVideoOpen(false)}
-        >
+      {/* Demo Video Modal rendered via portal above all stacking contexts */}
+      {videoOpen &&
+        createPortal(
           <div
-            className="relative w-full max-w-[360px] aspect-[9/16] max-h-[85dvh] rounded-3xl overflow-hidden bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-white/15"
-            onClick={(e) => e.stopPropagation()}
+            data-modal-open="true"
+            data-lenis-prevent="true"
+            className="fixed inset-0 z-[9000] flex items-center justify-center bg-cid-navy/75 backdrop-blur-sm p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Check-InID Demo Video"
+            onClick={() => setVideoOpen(false)}
           >
-            <button
-              type="button"
-              onClick={() => setVideoOpen(false)}
-              aria-label="Close demo video"
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-cid-navy/80 text-white border border-white/20 grid place-items-center cursor-pointer hover:bg-cid-emerald transition-colors"
+            <div
+              className="relative w-full max-w-[360px] aspect-[9/16] max-h-[85dvh] rounded-3xl overflow-hidden bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-white/15"
+              onClick={(e) => e.stopPropagation()}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </button>
-            <iframe
-              className="w-full h-full border-0"
-              src="https://www.youtube.com/embed/G4haA9vxdfw?autoplay=1&rel=0"
-              title="Check-InID Demo Video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => setVideoOpen(false)}
+                aria-label="Close demo video"
+                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-cid-navy/85 text-white border border-white/25 grid place-items-center cursor-pointer touch-manipulation hover:bg-cid-emerald transition-colors"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+              <iframe
+                className="w-full h-full border-0"
+                src="https://www.youtube.com/embed/G4haA9vxdfw?autoplay=1&rel=0"
+                title="Check-InID Demo Video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

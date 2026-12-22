@@ -26,6 +26,14 @@ const FLOOR_META = {
 
 const SLIDE_DURATION_MS = 850;
 
+function isInteractiveTarget(target) {
+  return Boolean(
+    target?.closest?.(
+      "button, a, input, textarea, select, [role='dialog'], [data-modal-open]"
+    )
+  );
+}
+
 export function App() {
   /* Single source of truth: drives FloorElevatorNav highlight, Lobby <-> 01 transforms,
      z-index, pointer-events, and scroll lock in the exact same React render frame. */
@@ -35,15 +43,17 @@ export function App() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [startReveal, setStartReveal] = useState(false);
   const [liftRide, setLiftRide] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const isLobby = currentFloor === "lobby";
-  const isBusy = showPreloader || Boolean(liftRide);
+  const isBusy = showPreloader || Boolean(liftRide) || modalOpen;
 
   const lenisRef = useRef(null);
   const slideTimerRef = useRef(null);
   const snapRaf1Ref = useRef(null);
   const snapRaf2Ref = useRef(null);
   const liftRideRef = useRef(null);
+  const lastScrolledDownAtRef = useRef(0);
   const stateRef = useRef({
     currentFloor: "lobby",
     isLobby: true,
@@ -75,8 +85,8 @@ export function App() {
       duration: 0.68,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: false,
       wheelMultiplier: 1.0,
-      touchMultiplier: 1.2,
     });
     lenisRef.current = lenis;
 
@@ -121,8 +131,12 @@ export function App() {
     const locked = isLobby || isSliding || isBusy;
     document.body.style.overflowY = locked ? "hidden" : "";
     if (lenisRef.current) {
-      if (locked) lenisRef.current.stop();
-      else lenisRef.current.start();
+      if (locked) {
+        lenisRef.current.stop();
+      } else {
+        lenisRef.current.resize();
+        lenisRef.current.start();
+      }
     }
     return () => {
       document.body.style.overflowY = "";
@@ -168,7 +182,7 @@ export function App() {
         slideTimerRef.current = null;
         stateRef.current = { ...stateRef.current, isSliding: false };
         setIsSliding(false);
-        if (targetFloor === "comparison") {
+        if (targetFloor === "comparison" && window.scrollY <= 4) {
           requestAnimationFrame(() => ScrollTrigger.refresh());
         }
       }, SLIDE_DURATION_MS);
@@ -179,6 +193,10 @@ export function App() {
   /* Track active floor from real DOM positions during vertical scrolling below Lobby */
   useEffect(() => {
     const onScroll = () => {
+      if (window.scrollY > 4) {
+        lastScrolledDownAtRef.current = performance.now();
+      }
+
       const s = stateRef.current;
       if (s.isBusy || s.isSliding || s.snapMode || s.isLobby) return;
 
@@ -208,8 +226,11 @@ export function App() {
   /* Wheel, touch, and keyboard transitions between Lobby (L) and Before & After (01) */
   useEffect(() => {
     let touchStartY = 0;
+    let touchStartedAtTop = false;
+    let touchStartedInteractive = false;
 
     const onWheel = (e) => {
+      if (document.querySelector("[data-modal-open='true']")) return;
       const s = stateRef.current;
       if (s.isBusy || s.isSliding) {
         e.preventDefault();
@@ -222,7 +243,10 @@ export function App() {
         return;
       }
 
-      if (s.currentFloor === "comparison" && window.scrollY <= 2 && e.deltaY < -14) {
+      // Guard against Lenis/trackpad momentum bouncing straight back to Lobby at scrollY === 0
+      const settledAtTop =
+        window.scrollY <= 2 && performance.now() - lastScrolledDownAtRef.current > 500;
+      if (s.currentFloor === "comparison" && settledAtTop && e.deltaY < -18) {
         e.preventDefault();
         triggerDeckSlide("lobby");
       }
@@ -230,9 +254,13 @@ export function App() {
 
     const onTouchStart = (e) => {
       touchStartY = e.touches[0]?.clientY ?? 0;
+      touchStartedAtTop = window.scrollY <= 2;
+      touchStartedInteractive = isInteractiveTarget(e.target);
     };
 
     const onTouchMove = (e) => {
+      if (touchStartedInteractive || document.querySelector("[data-modal-open='true']")) return;
+
       const s = stateRef.current;
       if (s.isBusy || s.isSliding) {
         e.preventDefault();
@@ -241,6 +269,9 @@ export function App() {
 
       const currentY = e.touches[0]?.clientY ?? touchStartY;
       const dy = touchStartY - currentY;
+
+      // Never cancel tiny 1-10px thumb jiggles so taps on buttons/links always fire click!
+      if (Math.abs(dy) < 10) return;
 
       if (s.isLobby) {
         e.preventDefault();
@@ -251,7 +282,8 @@ export function App() {
         return;
       }
 
-      if (s.currentFloor === "comparison" && window.scrollY <= 2 && dy < -28) {
+      // Only return to Lobby on an intentional fresh downward pull that started at the very top
+      if (s.currentFloor === "comparison" && touchStartedAtTop && window.scrollY <= 2 && dy < -36) {
         e.preventDefault();
         touchStartY = currentY;
         triggerDeckSlide("lobby");
@@ -259,6 +291,7 @@ export function App() {
     };
 
     const onKey = (e) => {
+      if (isInteractiveTarget(e.target) || document.querySelector("[data-modal-open='true']")) return;
       const s = stateRef.current;
       if (s.isBusy || s.isSliding) return;
 
@@ -402,6 +435,7 @@ export function App() {
             onHowItWorks={() => rideToFloor("how-it-works")}
             onFeatures={() => rideToFloor("features")}
             onContact={() => rideToFloor("contact")}
+            onModalChange={setModalOpen}
           />
         </div>
         <div
@@ -416,7 +450,13 @@ export function App() {
           }}
           aria-hidden={isLobby}
         >
-          <ComparisonSection isActive={currentFloor === "comparison"} />
+          <ComparisonSection
+            entered={!isLobby}
+            loopsActive={
+              !isLobby &&
+              (currentFloor === "comparison" || currentFloor === "how-it-works")
+            }
+          />
         </div>
       </div>
 

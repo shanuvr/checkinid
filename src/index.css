@@ -29,6 +29,7 @@
     color-scheme: light only;
     background-color: #f8fffe;
     color: #041c2c;
+    overflow-anchor: none;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -43,6 +44,11 @@
   #root {
     @apply w-full min-h-screen;
   }
+}
+
+/* Ensure embedded video iframe inside portal modal always stays interactive under Lenis */
+html.lenis.lenis-smooth [data-modal-open="true"] iframe {
+  pointer-events: auto;
 }
 
 /* Progressive dynamic viewport height (adapts automatically to top/bottom mobile browser bars) */
