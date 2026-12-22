@@ -18,11 +18,26 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light only;
+    forced-color-adjust: none;
+  }
+
   html,
   body {
     @apply m-0 p-0 w-full bg-cid-bg text-cid-navy font-sans antialiased;
+    color-scheme: light only;
+    background-color: #f8fffe;
+    color: #041c2c;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #f5faf8 inset;
+    -webkit-text-fill-color: #041c2c;
   }
 
   #root {
