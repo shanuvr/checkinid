@@ -72,11 +72,11 @@ export function App() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.68,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.2,
     });
     lenisRef.current = lenis;
 
@@ -86,7 +86,6 @@ export function App() {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
 
     // Respect initial scroll lock on Lobby
     if (stateRef.current.isLobby || stateRef.current.isBusy) {

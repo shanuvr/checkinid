@@ -433,10 +433,10 @@ export function HowItWorksSection() {
       });
 
       const tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
+        defaults: { ease: "power2.out" },
         scrollTrigger: {
           trigger: root,
-          start: "top 75%",
+          start: "top 86%",
           once: true,
         },
       });
@@ -444,55 +444,52 @@ export function HowItWorksSection() {
       tl.fromTo(
         ".hiw-rule",
         { scaleX: 0 },
-        { scaleX: 1, duration: 0.55, transformOrigin: "center center", clearProps: "transform" },
+        { scaleX: 1, duration: 0.42, transformOrigin: "center center", clearProps: "transform" },
         0
       );
       tl.fromTo(
         ".hiw-eyebrow-txt",
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.45, clearProps: "opacity,transform" },
-        0.05
+        { opacity: 0, y: 5 },
+        { opacity: 1, y: 0, duration: 0.36, clearProps: "opacity,transform" },
+        0.04
       );
       tl.fromTo(
         ".hiw-word",
-        { yPercent: 112, opacity: 0 },
+        { yPercent: 105, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.72,
-          ease: "expo.out",
-          stagger: 0.07,
+          duration: 0.52,
+          ease: "power3.out",
+          stagger: 0.045,
+          clearProps: "transform,opacity",
+        },
+        0.06
+      );
+      tl.fromTo(
+        ".hiw-phone-enter",
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power2.out",
           clearProps: "transform,opacity",
         },
         0.1
       );
       tl.fromTo(
-        ".hiw-phone-enter",
-        { y: 26, rotate: -1.6, scale: 0.96, opacity: 0 },
-        {
-          y: 0,
-          rotate: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.78,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        },
-        0.18
-      );
-      tl.fromTo(
         ".hiw-node",
-        { y: 12, scale: 0.85, opacity: 0 },
+        { y: 10, opacity: 0 },
         {
           y: 0,
-          scale: 1,
           opacity: 1,
-          duration: 0.45,
-          ease: "back.out(1.7)",
-          stagger: 0.055,
+          duration: 0.34,
+          ease: "power2.out",
+          stagger: 0.035,
           clearProps: "transform,opacity",
         },
-        0.28
+        0.16
       );
     }, root);
 
