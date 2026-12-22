@@ -148,7 +148,7 @@ export function ContactSection() {
             </div>
 
             <div
-              className="p-0.5 rounded-full grid grid-cols-2 shrink-0"
+              className="relative z-20 p-0.5 rounded-full grid grid-cols-2 shrink-0 touch-manipulation"
               style={TOGGLE_TRACK_STYLE}
               role="tablist"
               aria-label="Contact mode"
@@ -168,7 +168,7 @@ export function ContactSection() {
                       setMode(t.id);
                       setError("");
                     }}
-                    className={`h-7 px-3 rounded-full text-[11.5px] font-semibold cursor-pointer transition-all duration-200 ${
+                    className={`h-8 min-w-[54px] px-3 rounded-full text-[11.5px] font-semibold cursor-pointer touch-manipulation select-none transition-all duration-200 ${
                       isAct ? "text-cid-navy" : "text-cid-muted hover:text-cid-navy"
                     }`}
                     style={isAct ? TOGGLE_ACTIVE_STYLE : undefined}
@@ -259,7 +259,6 @@ export function ContactSection() {
                     id="cid-name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Arjun Mehta"
                     value={form.name}
                     onChange={(e) => {
                       setForm((prev) => ({ ...prev, name: e.target.value }));
@@ -277,7 +276,6 @@ export function ContactSection() {
                     id="cid-phone"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+91 98765 43210"
                     value={form.phone}
                     onChange={(e) => {
                       setForm((prev) => ({ ...prev, phone: e.target.value }));
@@ -295,7 +293,6 @@ export function ContactSection() {
                     id="cid-property"
                     type="text"
                     autoComplete="organization"
-                    placeholder="e.g. JOYS Stay"
                     value={form.property}
                     onChange={(e) => {
                       setForm((prev) => ({ ...prev, property: e.target.value }));

@@ -279,7 +279,7 @@ function PhonePreview({ step }) {
   }
 }
 
-export function HowItWorksSection() {
+export function HowItWorksSection({ isActive = true }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const rootRef = useRef(null);
@@ -433,6 +433,73 @@ export function HowItWorksSection() {
     return () => ctx.revert();
   }, []);
 
+  // Crisp entrance animation triggered strictly when Floor 02 is actually visible
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !isActive) return undefined;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.fromTo(
+        ".hiw-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.55, transformOrigin: "center center", clearProps: "transform" },
+        0
+      );
+      tl.fromTo(
+        ".hiw-eyebrow-txt",
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.45, clearProps: "opacity,transform" },
+        0.05
+      );
+      tl.fromTo(
+        ".hiw-word",
+        { yPercent: 112, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.72,
+          ease: "expo.out",
+          stagger: 0.07,
+          clearProps: "transform,opacity",
+        },
+        0.1
+      );
+      tl.fromTo(
+        ".hiw-phone-enter",
+        { y: 26, rotate: -1.6, scale: 0.96, opacity: 0 },
+        {
+          y: 0,
+          rotate: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.78,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.18
+      );
+      tl.fromTo(
+        ".hiw-node",
+        { y: 12, scale: 0.85, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: "back.out(1.7)",
+          stagger: 0.055,
+          clearProps: "transform,opacity",
+        },
+        0.28
+      );
+    }, root);
+
+    return () => ctx.revert();
+  }, [isActive]);
+
   // Crisp transition on active step change
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -521,12 +588,21 @@ export function HowItWorksSection() {
       {/* Clean Minimal Editorial Header */}
       <div className="max-w-[1140px] w-full mx-auto text-center shrink-0">
         <div className="inline-flex items-center justify-center gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
-          <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
-          <span>02 · How It Works</span>
-          <span className="w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+          <span className="hiw-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+          <span className="hiw-eyebrow-txt">02 · How It Works</span>
+          <span className="hiw-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
         </div>
         <h2 className="mt-1.5 sm:mt-2 font-serif text-[clamp(28px,min(4.6vw,6.2vh),52px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
-          Arrival to room, <em className="italic text-cid-emerald">effortless.</em>
+          <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+            <span className="hiw-word inline-block">Arrival</span>{" "}
+            <span className="hiw-word inline-block">to</span>{" "}
+            <span className="hiw-word inline-block">room,</span>
+          </span>{" "}
+          <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+            <em className="italic text-cid-emerald">
+              <span className="hiw-word inline-block">effortless.</span>
+            </em>
+          </span>
         </h2>
       </div>
 
@@ -629,7 +705,7 @@ export function HowItWorksSection() {
 
           {/* Explicit-size Slim Smartphone Mockup (never stretches wide from inner content) */}
           <div
-            className="cid-phone-hw relative z-[2] w-[178px] h-[356px] [@media(max-height:680px)]:w-[158px] [@media(max-height:680px)]:h-[316px] md:w-[200px] md:h-[400px] lg:w-[212px] lg:h-[424px] [@media(max-height:700px)]:md:w-[172px] [@media(max-height:700px)]:md:h-[344px] rounded-[28px] md:rounded-[34px] p-[5px] md:p-[6px] shrink-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,.22),0_0_0_1px_rgba(4,28,44,.32),0_26px_54px_-22px_rgba(4,28,44,.44),0_10px_24px_-12px_rgba(5,150,105,.2)]"
+            className="hiw-phone-enter cid-phone-hw relative z-[2] w-[178px] h-[356px] [@media(max-height:680px)]:w-[158px] [@media(max-height:680px)]:h-[316px] md:w-[200px] md:h-[400px] lg:w-[212px] lg:h-[424px] [@media(max-height:700px)]:md:w-[172px] [@media(max-height:700px)]:md:h-[344px] rounded-[28px] md:rounded-[34px] p-[5px] md:p-[6px] shrink-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,.22),0_0_0_1px_rgba(4,28,44,.32),0_26px_54px_-22px_rgba(4,28,44,.44),0_10px_24px_-12px_rgba(5,150,105,.2)]"
             style={PHONE_BEZEL_BG}
           >
             <div className="relative w-full h-full rounded-[23px] md:rounded-[30px] bg-cid-bg overflow-hidden flex flex-col px-2.5 pt-2 pb-2 md:px-3 md:py-2.5">
@@ -733,7 +809,7 @@ export function HowItWorksSection() {
                 onClick={() => setActive(idx)}
                 aria-current={isAct ? "step" : undefined}
                 aria-label={`Step ${s.num}: ${s.title}`}
-                className="group relative z-[2] flex flex-col items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 outline-none focus-visible:ring-2 focus-visible:ring-cid-emerald-bright/40 rounded-lg"
+                className="hiw-node group relative z-[2] flex flex-col items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 outline-none focus-visible:ring-2 focus-visible:ring-cid-emerald-bright/40 rounded-lg"
               >
                 <span
                   className={`w-[30px] h-[30px] md:w-[36px] md:h-[36px] rounded-full grid place-items-center font-mono text-[10px] md:text-[11px] font-semibold transition-all duration-300 ${

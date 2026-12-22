@@ -24,11 +24,56 @@ const FAST_FLOW = [
   { id: "f4", idx: 5 },
 ];
 
-export function ComparisonSection() {
+export function ComparisonSection({ isActive = true }) {
   const sectionRef = useRef(null);
   const fastGuestsRef = useRef([]);
   const fastBadgesRef = useRef([]);
   const slowGuestsRef = useRef([]);
+
+  // Crisp GSAP editorial text-reveal whenever Floor 01 becomes active
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root || !isActive) return undefined;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.25 });
+
+      tl.fromTo(
+        ".cmp-rule",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.55, transformOrigin: "center center", clearProps: "transform" },
+        0
+      );
+      tl.fromTo(
+        ".cmp-eyebrow-txt",
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.5, clearProps: "opacity,transform" },
+        0.05
+      );
+      tl.fromTo(
+        ".cmp-word",
+        { yPercent: 112, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.72,
+          ease: "expo.out",
+          stagger: 0.06,
+          clearProps: "transform,opacity",
+        },
+        0.1
+      );
+      tl.fromTo(
+        ".cmp-caption",
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, stagger: 0.12, clearProps: "transform,opacity" },
+        0.38
+      );
+    }, root);
+
+    return () => ctx.revert();
+  }, [isActive]);
 
   useEffect(() => {
     const root = sectionRef.current;
@@ -157,12 +202,24 @@ export function ComparisonSection() {
           {/* Clean Minimal Editorial Header */}
               <div className="cmp-enter text-center px-10 sm:px-0">
                 <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 text-[9.5px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
-                  <span className="w-5 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
-                  <span>01 · Before &amp; After</span>
-                  <span className="w-5 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+                  <span className="cmp-rule w-5 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
+                  <span className="cmp-eyebrow-txt">01 · Before &amp; After</span>
+                  <span className="cmp-rule w-5 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
                 </div>
                   <h2 className="mt-1 sm:mt-2 font-serif text-[clamp(22px,6vw,26px)] sm:text-[clamp(26px,min(4.6vw,6.2vh),52px)] leading-[1.06] sm:leading-[1.04] tracking-[-0.03em] sm:tracking-[-0.032em] font-semibold text-cid-navy">
-                    From waiting lines to <em className="italic text-cid-emerald">walk right in.</em>
+                    <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+                      <span className="cmp-word inline-block">From</span>{" "}
+                      <span className="cmp-word inline-block">waiting</span>{" "}
+                      <span className="cmp-word inline-block">lines</span>{" "}
+                      <span className="cmp-word inline-block">to</span>
+                    </span>{" "}
+                    <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+                      <em className="italic text-cid-emerald">
+                        <span className="cmp-word inline-block">walk</span>{" "}
+                        <span className="cmp-word inline-block">right</span>{" "}
+                        <span className="cmp-word inline-block">in.</span>
+                      </em>
+                    </span>
                   </h2>
               </div>
 
@@ -227,7 +284,7 @@ export function ComparisonSection() {
                                       </div>
 
                                       {/* Clean 1-line caption */}
-                                          <div className="px-3.5 sm:px-6 py-2 sm:py-4 bg-white/55 border-t border-cid-navy/8">
+                                          <div className="cmp-caption px-3.5 sm:px-6 py-2 sm:py-4 bg-white/55 border-t border-cid-navy/8">
                                             <p className="text-[11px] sm:text-[13.5px] leading-[1.35] font-medium text-cid-ink/80">
                                               Paper forms, ID photocopies, manual typing, and tired lobby queues.
                                             </p>
@@ -312,7 +369,7 @@ export function ComparisonSection() {
                                                       </div>
 
                                                       {/* Clean 1-line caption */}
-                                                          <div className="relative z-[2] px-3.5 sm:px-6 py-2 sm:py-4 bg-white/[0.05] border-t border-white/10">
+                                                          <div className="cmp-caption relative z-[2] px-3.5 sm:px-6 py-2 sm:py-4 bg-white/[0.05] border-t border-white/10">
                                                             <p className="text-[11px] sm:text-[13.5px] leading-[1.35] font-medium text-white/85">
                                                               Zero-app scan, 1-click approve, and remembered next visit{" "}
                                                               <span className="text-[#a7f3d0]/80">(where permitted).</span>

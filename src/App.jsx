@@ -416,12 +416,12 @@ export function App() {
           }}
           aria-hidden={isLobby}
         >
-          <ComparisonSection />
+          <ComparisonSection isActive={currentFloor === "comparison"} />
         </div>
       </div>
 
       {/* Floor 02: How It Works (normal vertical scroll) */}
-      <HowItWorksSection />
+      <HowItWorksSection isActive={!showPreloader && !liftRide && currentFloor === "how-it-works"} />
 
       {/* Floor 03: Features (normal vertical scroll) */}
       <FeaturesSection />
