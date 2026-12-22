@@ -383,8 +383,8 @@ export function App() {
         visible={!showPreloader}
       />
 
-      {/* Top 100svh Deck: Lobby (L) <-> Before & After (01) */}
-      <div className="relative w-full h-screen h-[100svh] overflow-hidden">
+      {/* Top 100dvh Deck: Lobby (L) <-> Before & After (01) */}
+      <div className="relative w-full h-viewport overflow-hidden">
         <div
           className={`absolute inset-0 w-full h-full will-change-[transform,opacity] ${panelTransitionClass}`}
           style={{

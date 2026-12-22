@@ -414,7 +414,7 @@ export function FeaturesSection() {
     <section
       id="features"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-center bg-cid-bg text-cid-navy font-sans px-5 sm:px-8 pt-[calc(64px+env(safe-area-inset-top,0px))] sm:pt-24 md:pt-28 pb-[calc(68px+env(safe-area-inset-bottom,0px))] sm:pb-24 md:pb-28 overflow-hidden border-t border-cid-navy/6"
+      className="relative w-full min-h-viewport flex flex-col justify-center bg-cid-bg text-cid-navy font-sans px-5 sm:px-8 pt-[calc(64px+env(safe-area-inset-top,0px))] sm:pt-24 md:pt-28 pb-[calc(28px+env(safe-area-inset-bottom,0px))] sm:pb-24 md:pb-28 overflow-hidden border-t border-cid-navy/6"
       style={{
         background:
           "radial-gradient(ellipse 55% 45% at 15% 15%, rgba(167,243,208,.22), transparent 70%), radial-gradient(ellipse 50% 45% at 88% 85%, rgba(94,234,212,.15), transparent 70%), #f8fffe",

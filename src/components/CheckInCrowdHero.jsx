@@ -923,7 +923,7 @@ export function CheckInCrowdHero({
   return (
     <section
       ref={rootRef}
-      className={`cid-hero [--ac:5,150,105] [--m-floor:calc(62px+env(safe-area-inset-bottom,0px))] relative w-full h-screen h-[100svh] min-h-0 overflow-hidden flex flex-col bg-cid-bg text-cid-navy font-sans antialiased text-left ${className}`}
+      className={`cid-hero [--ac:5,150,105] [--m-floor:calc(22px+env(safe-area-inset-bottom,0px))] relative w-full h-viewport min-h-0 overflow-hidden flex flex-col bg-cid-bg text-cid-navy font-sans antialiased text-left ${className}`}
     >
       {/* Ambient background */}
       <div className="absolute inset-0 overflow-hidden bg-cid-bg" aria-hidden="true">
@@ -953,7 +953,7 @@ export function CheckInCrowdHero({
       </div>
 
       {/* Navigation */}
-      <header className="nav relative z-10 shrink-0 h-[54px] sm:h-[clamp(54px,7.2vh,66px)]">
+      <header className="nav relative z-10 shrink-0 pt-[env(safe-area-inset-top,0px)] h-[calc(54px+env(safe-area-inset-top,0px))] sm:h-[clamp(54px,7.2vh,66px)]">
         <div className="max-w-[1240px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <a className="brand inline-flex items-center shrink-0 no-underline text-inherit" href="#" aria-label="Check-InID Home">
             <CheckInIdLogo size={30} />
@@ -1035,7 +1035,7 @@ export function CheckInCrowdHero({
       </header>
 
       {/* Hero Copy — centered editorial layout */}
-      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-auto sm:mt-0 px-4 sm:px-6 pt-3 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
+      <main className="hero relative z-[7] shrink-0 w-full max-w-[960px] mx-auto mt-auto sm:mt-0 px-4 sm:px-6 pt-1.5 sm:pt-[clamp(22px,5vh,52px)] flex flex-col items-center text-center">
         <div className="ruled-kick inline-flex items-center justify-center gap-2.5 sm:gap-3.5 text-[9.5px] sm:text-[clamp(10.5px,1.4vh,12.5px)] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-cid-navy">
           <span className="rule w-6 sm:w-[clamp(28px,3.8vw,48px)] h-[2px] rounded bg-cid-emerald-bright opacity-85" aria-hidden="true" />
           <span className="kick-txt">Hotel Check-In, Simplified</span>
@@ -1079,7 +1079,7 @@ export function CheckInCrowdHero({
           <br />
           Zero app installation required.
         </p>
-        <div className="ctas flex items-center justify-center flex-wrap gap-2.5 sm:gap-3.5 mt-4 sm:mt-[clamp(16px,2.5vh,26px)]">
+        <div className="ctas flex items-center justify-center flex-wrap gap-2 sm:gap-3.5 mt-3 sm:mt-[clamp(16px,2.5vh,26px)]">
           <a
             className="btn group inline-flex items-center justify-center gap-2 h-[42px] sm:h-[clamp(44px,5.8vh,50px)] px-[18px] sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[13.5px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
             style={{ background: "linear-gradient(180deg,#057a55 0%,#046245 100%)" }}
@@ -1112,7 +1112,7 @@ export function CheckInCrowdHero({
       </main>
 
       {/* Boutique Hotel Reception Lobby Stage */}
-      <div className="relative flex-[0_0_clamp(248px,36vh,315px)] sm:flex-1 min-h-[240px] sm:min-h-[220px] w-full mt-2.5 sm:mt-[clamp(4px,1vh,10px)]">
+      <div className="relative flex-1 min-h-[190px] sm:min-h-[220px] w-full mt-1.5 sm:mt-[clamp(4px,1vh,10px)]">
         {/* Subtle lobby wall arch & grounded floor */}
         <div className="lobby-bg absolute inset-0 z-[1] pointer-events-none overflow-hidden" aria-hidden="true">
           <div

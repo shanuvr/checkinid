@@ -31,6 +31,18 @@
   }
 }
 
+/* Progressive dynamic viewport height (adapts automatically to top/bottom mobile browser bars) */
+.h-viewport {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+}
+.min-h-viewport {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
 /* Custom keyframes & dynamic pseudo-elements only (no layout/spacing vanilla CSS) */
 @keyframes cid-d1 { to { transform: translate(9%, -7%) scale(1.08); } }
 @keyframes cid-d2 { to { transform: translate(-8%, -5%) scale(1.1); } }

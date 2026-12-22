@@ -102,7 +102,7 @@ export function ContactSection() {
     <section
       id="contact"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between text-cid-navy font-sans antialiased px-4 sm:px-8 md:pr-24 lg:pr-28 pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-14 pb-[calc(74px+env(safe-area-inset-bottom,0px))] md:pb-6 overflow-hidden border-t border-cid-navy/6"
+      className="relative w-full min-h-viewport flex flex-col justify-between text-cid-navy font-sans antialiased px-4 sm:px-8 md:pr-24 lg:pr-28 pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-14 pb-[calc(24px+env(safe-area-inset-bottom,0px))] md:pb-6 overflow-hidden border-t border-cid-navy/6"
       style={{
         background:
           "radial-gradient(ellipse 56% 52% at 72% 45%, rgba(255,255,255,.8), transparent 68%), radial-gradient(ellipse 48% 44% at 14% 78%, rgba(167,243,208,.2), transparent 68%), #f1f8f6",

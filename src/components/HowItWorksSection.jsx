@@ -130,20 +130,14 @@ function PhonePreview({ step }) {
   switch (step) {
     case 0:
       return (
-        <>
-          <div className={`${card} text-center`}>
-            <span className={badge}>Zero App Required</span>
-            <p className={`${title} mt-1.5 md:mt-2`}>Scan to Check In</p>
-            <div className="grid place-items-center mx-auto mt-1.5 mb-1 md:mt-2 md:mb-1.5 w-[68px] h-[68px] md:w-[88px] md:h-[88px] rounded-[10px] md:rounded-[12px] bg-cid-bg border-[1.5px] border-cid-emerald/35">
-              <CrispQRCode />
-            </div>
-            <p className={sub}>Works on any phone camera or browser</p>
+        <div className={`${card} text-center`}>
+          <span className={badge}>Zero App Required</span>
+          <p className={`${title} mt-1.5 md:mt-2`}>Scan to Check In</p>
+          <div className="grid place-items-center mx-auto mt-1.5 mb-1 md:mt-2 md:mb-1.5 w-[68px] h-[68px] md:w-[88px] md:h-[88px] rounded-[10px] md:rounded-[12px] bg-cid-bg border-[1.5px] border-cid-emerald/35">
+            <CrispQRCode />
           </div>
-          <div className={row}>
-            <span>WhatsApp / SMS Link</span>
-            <small className={rowSmall}>Ready to send</small>
-          </div>
-        </>
+          <p className={sub}>Works on any phone camera or browser</p>
+        </div>
       );
     case 1:
       return (
@@ -167,62 +161,62 @@ function PhonePreview({ step }) {
     case 2:
       return (
         <>
-          <div className="flex items-center gap-1.5 md:gap-[11px] px-2 py-[7px] md:px-3 md:py-[11px] rounded-[9px] md:rounded-[13px] bg-gradient-to-br from-cid-navy to-[#0b3248] text-white">
-            <div className="w-7 h-5 md:w-9 md:h-[26px] rounded-[5px] bg-[#a7f3d0]/18 border border-[#a7f3d0]/35 grid place-items-center shrink-0" aria-hidden="true">
-              <svg width="16" height="11" viewBox="0 0 18 12" fill="none">
-                <rect x="1" y="1" width="16" height="10" rx="2" stroke="#a7f3d0" strokeWidth="1.4" />
-                <line x1="4" y1="5" x2="10" y2="5" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" />
-                <line x1="4" y1="8" x2="8" y2="8" stroke="#a7f3d0" strokeWidth="1.2" strokeLinecap="round" />
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-[10px] bg-gradient-to-br from-cid-navy to-[#0b3248] text-white shrink-0">
+            <div className="w-6 h-4 rounded-[4px] bg-[#a7f3d0]/18 border border-[#a7f3d0]/35 grid place-items-center shrink-0" aria-hidden="true">
+              <svg width="13" height="9" viewBox="0 0 18 12" fill="none">
+                <rect x="1" y="1" width="16" height="10" rx="2" stroke="#a7f3d0" strokeWidth="1.5" />
+                <line x1="4" y1="5" x2="10" y2="5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+                <line x1="4" y1="8" x2="8" y2="8" stroke="#a7f3d0" strokeWidth="1.3" strokeLinecap="round" />
               </svg>
             </div>
-            <div>
-              <b className="block text-[9px] md:text-[12px] font-semibold">Aadhaar / Passport / DL</b>
-              <small className="block text-[7.5px] md:text-[10px] text-[#a7f3d0] mt-0.5">
-                Digital ID uploaded securely
+            <div className="min-w-0">
+              <b className="block text-[9px] font-semibold leading-tight">Aadhaar / Passport / DL</b>
+              <small className="block text-[7.5px] text-[#a7f3d0] leading-tight mt-0.5">
+                Digital ID uploaded
               </small>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 md:gap-2.5 px-2 py-[7px] md:px-3 md:py-2.5 rounded-[9px] md:rounded-[13px] bg-[#f0fdf9] border border-cid-emerald-bright/28">
-            <div className="w-6 h-6 md:w-[34px] md:h-[34px] rounded-full bg-cid-emerald-bright text-white grid place-items-center shrink-0" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-[10px] bg-[#f0fdf9] border border-cid-emerald-bright/28 shrink-0">
+            <div className="w-5 h-5 rounded-full bg-cid-emerald-bright text-white grid place-items-center shrink-0" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <div>
-              <b className="block text-[9px] md:text-[11.5px] text-cid-navy">Live Selfie Match</b>
-              <small className="block text-[7.5px] md:text-[10px] text-cid-emerald-dark">
-                Verified with uploaded ID
+            <div className="min-w-0">
+              <b className="block text-[9px] font-semibold text-cid-navy leading-tight">Live Selfie Match</b>
+              <small className="block text-[7.5px] text-cid-emerald-dark leading-tight mt-0.5">
+                Verified with ID
               </small>
             </div>
           </div>
-          <div className={`${btn} !bg-cid-navy`}>Continue to Guests</div>
+          <div className={`${btn} !bg-cid-navy shrink-0`}>Continue to Guests</div>
         </>
       );
     case 3:
       return (
         <div className={card}>
-          <div className="flex items-center justify-between mb-1.5 md:mb-2">
+          <div className="flex items-center justify-between mb-1.5">
             <p className={title}>Guest Party</p>
             <span className={badge}>3 Guests</span>
           </div>
-          <div className="grid gap-1.5 md:gap-[7px]">
+          <div className="grid gap-1.5">
             {[
-              { init: "AM", cls: "bg-cid-navy text-[#a7f3d0]", name: "Arjun Mehta", role: "Primary Guest · ID Verified" },
+              { init: "AM", cls: "bg-cid-navy text-[#a7f3d0]", name: "Arjun Mehta", role: "Primary · ID Verified" },
               { init: "MM", cls: "bg-cid-teal text-white", name: "Meera Mehta", role: "Adult · Added in flow" },
               { init: "Aa", cls: "bg-[#d1fae5] text-cid-emerald-dark", name: "Aarav Mehta", role: "Child · Accompanying" },
             ].map((p) => (
               <div
                 key={p.init}
-                className="flex items-center gap-1.5 md:gap-2.5 px-1.5 py-[5px] md:px-2.5 md:py-2 rounded-[8px] md:rounded-[11px] bg-cid-bg border border-cid-navy/7"
+                className="flex items-center gap-1.5 px-1.5 py-1.5 rounded-[8px] bg-cid-bg border border-cid-navy/7"
               >
-                <span className={`w-5 h-5 md:w-[30px] md:h-[30px] rounded-full grid place-items-center text-[7.5px] md:text-[10.5px] font-bold shrink-0 ${p.cls}`}>
+                <span className={`w-5 h-5 rounded-full grid place-items-center text-[7px] font-bold shrink-0 ${p.cls}`}>
                   {p.init}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <b className="block text-[9px] md:text-[11.5px] text-cid-navy truncate">{p.name}</b>
-                  <small className="block text-[7px] md:text-[9.5px] text-cid-muted truncate">{p.role}</small>
+                  <b className="block text-[8.5px] text-cid-navy leading-tight truncate">{p.name}</b>
+                  <small className="block text-[7px] text-cid-muted leading-tight truncate">{p.role}</small>
                 </div>
-                <span className="w-3.5 h-3.5 md:w-[18px] md:h-[18px] rounded-full bg-[#d1fae5] text-cid-emerald grid place-items-center text-[8px] md:text-[10px] font-bold shrink-0">
+                <span className="w-3.5 h-3.5 rounded-full bg-[#d1fae5] text-cid-emerald grid place-items-center text-[8px] font-bold shrink-0">
                   ✓
                 </span>
               </div>
@@ -233,29 +227,29 @@ function PhonePreview({ step }) {
     case 4:
       return (
         <>
-          <div className={card}>
+          <div className={`${card} shrink-0`}>
             <span className={badge}>Front Desk Live</span>
-            <p className={`${title} mt-1.5 md:mt-2`}>Mehta Family (3)</p>
+            <p className={`${title} mt-1.5`}>Mehta Family (3)</p>
             <p className={sub}>ID proof, live selfie &amp; party ready</p>
-            <div className={`${row} mt-2 md:mt-2.5`}>
+            <div className={`${row} mt-2`}>
               <span>Room Assignment</span>
               <small className={rowSmall}>Room 304</small>
             </div>
           </div>
-          <div className={btn}>Approved in 1 Click ✓</div>
+          <div className={`${btn} shrink-0`}>Approved in 1 Click ✓</div>
         </>
       );
     default:
       return (
         <>
-          <div className="rounded-[10px] md:rounded-[15px] p-2 md:p-3.5 bg-gradient-to-br from-cid-navy to-[#083344] text-white">
+          <div className="rounded-[10px] p-2.5 bg-gradient-to-br from-cid-navy to-[#083344] text-white shrink-0">
             <div className="flex items-center justify-between">
-              <small className="text-[7.5px] md:text-[9.5px] tracking-[0.12em] uppercase text-[#6ee7b7]">
+              <small className="text-[7px] tracking-[0.12em] uppercase text-[#6ee7b7]">
                 Stay Portal Active
               </small>
-              <span className="text-[8px] md:text-[10px] text-[#a7f3d0] font-semibold">● Live</span>
+              <span className="text-[7.5px] text-[#a7f3d0] font-semibold">● Live</span>
             </div>
-            <b className="block mt-0.5 md:mt-1 text-[15px] md:text-[24px] font-bold tracking-[-0.02em]">
+            <b className="block mt-0.5 text-[16px] font-bold tracking-[-0.02em]">
               Room 304
             </b>
           </div>
@@ -267,13 +261,13 @@ function PhonePreview({ step }) {
             <span>Digital Invoice</span>
             <small className={rowSmall}>Download</small>
           </div>
-          <div className={`${card} !py-2`}>
+          <div className={`${card} !py-1.5 shrink-0`}>
             <p className={`${sub} !m-0 font-semibold !text-cid-navy`}>Instant UPI Payments</p>
-            <div className="flex flex-wrap gap-1 md:gap-1.5 mt-1 md:mt-1.5">
+            <div className="flex flex-wrap gap-1 mt-1">
               {["GPay", "PhonePe", "Paytm"].map((u) => (
                 <span
                   key={u}
-                  className="px-[5px] py-[2px] md:px-[9px] md:py-1 rounded-[5px] md:rounded-[7px] bg-[#f0f6f8] border border-cid-navy/8 text-[7.5px] md:text-[10px] font-semibold text-cid-navy"
+                  className="px-1.5 py-[2px] rounded-[5px] bg-[#f0f6f8] border border-cid-navy/8 text-[7.5px] font-semibold text-cid-navy"
                 >
                   {u}
                 </span>
@@ -520,7 +514,7 @@ export function HowItWorksSection() {
       ref={rootRef}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative w-full min-h-[100svh] md:h-[100svh] flex flex-col justify-center md:justify-between gap-3 md:gap-1.5 text-cid-navy font-sans antialiased px-4 sm:px-8 md:pr-24 lg:pr-28 pt-[calc(52px+env(safe-area-inset-top,0px))] md:pt-5 lg:pt-6 pb-[calc(82px+env(safe-area-inset-bottom,0px))] md:pb-5 lg:pb-6 overflow-hidden border-t border-cid-navy/6"
+      className="relative w-full min-h-viewport md:h-viewport flex flex-col justify-center md:justify-between gap-3 md:gap-1.5 text-cid-navy font-sans antialiased px-4 sm:px-8 md:pr-24 lg:pr-28 pt-[calc(44px+env(safe-area-inset-top,0px))] md:pt-5 lg:pt-6 pb-[calc(22px+env(safe-area-inset-bottom,0px))] md:pb-5 lg:pb-6 overflow-hidden border-t border-cid-navy/6"
       style={HIW_BG}
       aria-label="How Check-InID works"
     >

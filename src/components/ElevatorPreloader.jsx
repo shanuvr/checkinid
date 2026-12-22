@@ -101,7 +101,7 @@ export function ElevatorPreloader({ onRevealStart, onComplete }) {
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 h-screen h-[100svh] z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
+      className={`fixed inset-0 h-viewport z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
         }`}
       role="status"
       aria-label="Descending to Check-InID lobby"
@@ -126,8 +126,8 @@ export function ElevatorPreloader({ onRevealStart, onComplete }) {
 
       <div
         className={`${HUB_BASE_CLASS} ${arrived
-            ? "border-cid-emerald-bright/55 shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_42px_-10px_rgba(16,185,129,.52),0_24px_60px_-20px_rgba(0,0,0,.65)]"
-            : "border-[#a7f3d0]/16 shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_24px_60px_-20px_rgba(0,0,0,.65)]"
+          ? "border-cid-emerald-bright/55 shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_42px_-10px_rgba(16,185,129,.52),0_24px_60px_-20px_rgba(0,0,0,.65)]"
+          : "border-[#a7f3d0]/16 shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_24px_60px_-20px_rgba(0,0,0,.65)]"
           }`}
       >
         <div className="inline-flex items-center gap-2 text-[clamp(15.5px,2.2vh,18px)] font-bold tracking-[-0.02em] text-cid-bg">
@@ -158,8 +158,8 @@ export function ElevatorPreloader({ onRevealStart, onComplete }) {
           <div className="overflow-hidden h-[clamp(52px,8vh,64px)] min-w-[1.15ch] grid place-items-center">
             <span
               className={`pl-floor block font-mono text-[clamp(46px,7.4vh,58px)] font-medium leading-none tracking-[-0.04em] text-center will-change-[transform,opacity] transition-[color,text-shadow] duration-250 ${arrived
-                  ? "text-[#34d399] [text-shadow:0_0_24px_rgba(16,185,129,.65)]"
-                  : "text-cid-bg"
+                ? "text-[#34d399] [text-shadow:0_0_24px_rgba(16,185,129,.65)]"
+                : "text-cid-bg"
                 }`}
             >
               {floor}
@@ -265,7 +265,7 @@ export function ElevatorTransition({
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 h-screen h-[100svh] z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
+      className={`fixed inset-0 h-viewport z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
         }`}
       role="status"
       aria-label={`Heading to floor ${floorCode} ${floorLabel}`}
@@ -290,8 +290,8 @@ export function ElevatorTransition({
 
       <div
         className={`${HUB_BASE_CLASS} ${arrived
-            ? "border-cid-emerald-bright/55 shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_42px_-10px_rgba(16,185,129,.52),0_24px_60px_-20px_rgba(0,0,0,.65)]"
-            : "border-[#a7f3d0]/16 shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_24px_60px_-20px_rgba(0,0,0,.65)]"
+          ? "border-cid-emerald-bright/55 shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_42px_-10px_rgba(16,185,129,.52),0_24px_60px_-20px_rgba(0,0,0,.65)]"
+          : "border-[#a7f3d0]/16 shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_24px_60px_-20px_rgba(0,0,0,.65)]"
           }`}
       >
         <div className="inline-flex items-center gap-2 text-[clamp(15.5px,2.2vh,18px)] font-bold tracking-[-0.02em] text-cid-bg">
@@ -332,8 +332,8 @@ export function ElevatorTransition({
           <div className="overflow-hidden h-[clamp(52px,8vh,64px)] min-w-[1.15ch] grid place-items-center">
             <span
               className={`pl-floor block font-mono text-[clamp(46px,7.4vh,58px)] font-medium leading-none tracking-[-0.04em] text-center will-change-[transform,opacity] transition-[color,text-shadow] duration-250 ${arrived
-                  ? "text-[#34d399] [text-shadow:0_0_24px_rgba(16,185,129,.65)]"
-                  : "text-cid-bg"
+                ? "text-[#34d399] [text-shadow:0_0_24px_rgba(16,185,129,.65)]"
+                : "text-cid-bg"
                 }`}
             >
               {floorCode}
