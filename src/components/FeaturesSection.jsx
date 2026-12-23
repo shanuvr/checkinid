@@ -557,7 +557,7 @@ export const FeaturesSection = memo(function FeaturesSection() {
       if (header) {
         const tl = gsap.timeline({
           defaults: { ease: "power3.out" },
-          scrollTrigger: { trigger: header, start: "top 86%", once: true },
+          scrollTrigger: { trigger: header, start: "top 78%", once: true },
         });
 
         tl.fromTo(
@@ -597,32 +597,31 @@ export const FeaturesSection = memo(function FeaturesSection() {
         );
       }
 
-      const shift = window.matchMedia("(min-width: 1024px)").matches ? 56 : 26;
+      const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+      const shift = isDesktop ? 56 : 30;
 
       root.querySelectorAll(".feat-chapter").forEach((chapter) => {
         const items = chapter.querySelectorAll(".feat-rise");
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: {
-            trigger: chapter,
-            start: "top 80%",
-            once: true,
-          },
-        });
 
         items.forEach((item, i) => {
           const fromLeft = item.dataset.side === "left";
-          tl.fromTo(
+          gsap.fromTo(
             item,
             { x: fromLeft ? -shift : shift, y: 14, opacity: 0 },
             {
               x: 0,
               y: 0,
               opacity: 1,
-              duration: 0.85,
+              duration: 0.9,
+              delay: isDesktop ? i * 0.14 : 0.06,
+              ease: "power3.out",
               clearProps: "transform,opacity",
-            },
-            i * 0.12
+              scrollTrigger: {
+                trigger: item,
+                start: isDesktop ? "top 72%" : "top 78%",
+                once: true,
+              },
+            }
           );
         });
       });
