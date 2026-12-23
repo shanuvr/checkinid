@@ -46,16 +46,21 @@
   }
 }
 
-/* Progressive dynamic viewport height (adapts automatically to top/bottom mobile browser bars) */
+/* Static small viewport height for in-flow sections (prevents mobile URL-bar jump scroll) */
 .h-viewport {
   height: 100vh;
   height: 100svh;
-  height: 100dvh;
 }
 .min-h-viewport {
   min-height: 100vh;
   min-height: 100svh;
-  min-height: 100dvh;
+}
+
+/* Dynamic viewport height strictly for out-of-flow fixed overlays (preloaders/transitions) */
+.h-viewport-dvh {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
 }
 
 /* Custom keyframes & dynamic pseudo-elements only (no layout/spacing vanilla CSS) */

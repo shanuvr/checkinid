@@ -264,16 +264,21 @@ export function App() {
     };
 
     const onTouchMove = (e) => {
-      if (touchStartedInteractive || document.querySelector("[data-modal-open='true']")) return;
+      if (touchStartedInteractive) return;
 
       const s = stateRef.current;
+      const currentY = e.touches[0]?.clientY ?? touchStartY;
+      const dy = touchStartY - currentY;
+
+      // Fast-path downward native scrolling on Floor 01 -> 02 with zero DOM queries
+      if (!s.isLobby && !s.isBusy && !s.isSliding && (!touchStartedAtTop || dy >= 0)) return;
+
+      if (document.querySelector("[data-modal-open='true']")) return;
+
       if (s.isBusy || s.isSliding) {
         e.preventDefault();
         return;
       }
-
-      const currentY = e.touches[0]?.clientY ?? touchStartY;
-      const dy = touchStartY - currentY;
 
       // Never cancel tiny 1-10px thumb jiggles so taps on buttons/links always fire click!
       if (Math.abs(dy) < 10) return;
@@ -462,14 +467,17 @@ export function App() {
         </div>
       </div>
 
-      {/* Floor 02: How It Works (normal vertical scroll) */}
-      <HowItWorksSection />
+      {/* Keep below-fold floors hidden while locked on Lobby so 100svh never leaks Floor 02 */}
+      <div className={isLobby ? "invisible" : "visible"}>
+        {/* Floor 02: How It Works (normal vertical scroll) */}
+        <HowItWorksSection />
 
-      {/* Floor 03: Features (normal vertical scroll) */}
-      <FeaturesSection />
+        {/* Floor 03: Features (normal vertical scroll) */}
+        <FeaturesSection />
 
-      {/* Floor 04: Clean Soft-Shadow Contact & Demo Request */}
-      <ContactSection />
+        {/* Floor 04: Clean Soft-Shadow Contact & Demo Request */}
+        <ContactSection />
+      </div>
 
       {showPreloader && (
         <ElevatorPreloader

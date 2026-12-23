@@ -101,7 +101,7 @@ export function ElevatorPreloader({ onRevealStart, onComplete }) {
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 h-viewport z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
+      className={`fixed inset-0 h-viewport-dvh z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
         }`}
       role="status"
       aria-label="Descending to Check-InID lobby"
@@ -265,7 +265,7 @@ export function ElevatorTransition({
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 h-viewport z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
+      className={`fixed inset-0 h-viewport-dvh z-[9999] overflow-hidden font-sans antialiased ${opening ? "pointer-events-none" : "pointer-events-auto"
         }`}
       role="status"
       aria-label={`Heading to floor ${floorCode} ${floorLabel}`}
