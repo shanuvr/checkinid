@@ -145,6 +145,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
 
     let W = root.clientWidth;
     let H = root.clientHeight;
+    let BX = W / 2;
     let BY = 380;
     let liftX = 88;
     let hasLift = W >= 640;
@@ -153,7 +154,9 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     let guestH = 150;
     let bgW = 68;
 
+    let disposed = false;
     const measure = () => {
+      if (disposed) return;
       W = root.clientWidth;
       H = root.clientHeight;
       hasLift = W >= 640;
@@ -165,6 +168,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
       const bEl = $(".beacon");
       if (bEl) {
         const bRect = bEl.getBoundingClientRect();
+        BX = bRect.left - rRect.left + bRect.width / 2;
         BY = bRect.top - rRect.top + bRect.height / 2;
       }
       const lEl = $(".elevator-back");
@@ -172,11 +176,13 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
         const lRect = lEl.getBoundingClientRect();
         liftX = ((lRect.left - rRect.left + lRect.width / 2) / W) * 100;
       }
-      // Cache fixed character dimensions so the 60fps loop never reads layout.
+      // Cache fixed character dimensions in root coordinates so the 60fps loop never reads layout.
+      const stageEl = $(".guests-layer");
+      const stageTop = stageEl ? stageEl.getBoundingClientRect().top - rRect.top : 0;
       const gEl = root.querySelector(".guest");
       if (gEl) {
         guestW = gEl.offsetWidth || 100;
-        guestTop = gEl.offsetTop;
+        guestTop = stageTop + gEl.offsetTop;
         guestH = gEl.offsetHeight || 150;
       }
       const b0 = bgElsRef.current[0];
@@ -185,6 +191,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(root);
+    document.fonts?.ready?.then(measure).catch(() => {});
 
     const AC = getComputedStyle(root).getPropertyValue("--ac").trim() || "5,150,105";
     const COL = `rgb(${AC})`;
@@ -508,7 +515,8 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     };
 
     const drawArcFX = (a, now, hx, hy) => {
-      const P0 = [W / 2, BY];
+      const P0 = [BX, BY];
+      const isMobile = W < 640;
       const P1 = [(P0[0] + hx) / 2, Math.min(BY, hy) - (22 + Math.abs(hx - P0[0]) * 0.08)];
       const B = (u) => {
         const v = 1 - u;
@@ -531,7 +539,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
       g.lineCap = "round";
 
       if (a < 3.05) {
-        const R = 28;
+        const R = isMobile ? 18 : 28;
         const k = Math.min(1, a / 0.5);
         const e = 1 - Math.pow(1 - k, 3);
         g.save();
@@ -593,7 +601,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
         g.globalAlpha = 1 - k;
         g.lineWidth = 2.4;
         g.beginPath();
-        g.arc(hx, hy, 22 + e * 32, 0, Math.PI * 2);
+        g.arc(hx, hy, (isMobile ? 14 : 22) + e * (isMobile ? 22 : 32), 0, Math.PI * 2);
         g.stroke();
         g.restore();
       }
@@ -836,17 +844,19 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
             const hx = px + guestW * scale * 0.56;
             const hy = guestTop + bob + guestH * scale * 0.24;
 
-            // Clamp bubble horizontally & keep safely clear of center typing pill (.cbox)
-            const boxW = Math.max(180, tboxW);
+            // Clamp bubble horizontally & keep safely clear of typing pill (.cbox)
+            const isMobile = W < 640;
+            const boxW = isMobile ? Math.max(40, tboxW) : Math.max(180, tboxW);
             const halfW = boxW / 2;
-            let tipX = Math.max(halfW + 14, Math.min(W - halfW - 14, hx));
-            const tipY = hy - 34;
+            const edgePad = isMobile ? 10 : 14;
+            let tipX = Math.max(halfW + edgePad, Math.min(W - halfW - edgePad, hx));
+            const tipY = hy - (isMobile ? 22 : 34);
 
             if (cRect && cRect.width > 0) {
-              const cLeft = cRect.left - rRect.left - 18;
+              const cLeft = cRect.left - rRect.left - (isMobile ? 8 : 18);
               const cBottom = cRect.bottom - rRect.top + 8;
-              if (tipX + halfW > cLeft && tipY - 34 < cBottom) {
-                tipX = Math.max(halfW + 14, cLeft - halfW);
+              if (tipX + halfW > cLeft && tipY - (isMobile ? 20 : 34) < cBottom) {
+                tipX = Math.max(halfW + edgePad, cLeft - halfW);
               }
             }
 
@@ -909,6 +919,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     }
 
     return () => {
+      disposed = true;
       loopControlRef.current?.stop();
       loopControlRef.current = null;
       ro.disconnect();
