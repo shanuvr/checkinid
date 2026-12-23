@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import { CheckInCrowdHero } from "./components/CheckInCrowdHero";
 import { HowItWorksSection } from "./components/HowItWorksSection";
 import { FeaturesSection } from "./components/FeaturesSection";
@@ -47,6 +49,8 @@ export function App() {
   const isLobby = currentFloor === "lobby";
   const isBusy = showPreloader || Boolean(liftRide) || modalOpen;
 
+  const lenisRef = useRef(null);
+  const tickerCbRef = useRef(null);
   const slideTimerRef = useRef(null);
   const snapRaf1Ref = useRef(null);
   const snapRaf2Ref = useRef(null);
@@ -82,7 +86,11 @@ export function App() {
         top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
       }
     }
-    window.scrollTo(0, top);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(top, { immediate: true, force: true });
+    } else {
+      window.scrollTo(0, top);
+    }
   }, []);
 
   /* Cache section offsets once and on resize/layout changes instead of reading
@@ -125,12 +133,78 @@ export function App() {
     };
   }, []);
 
-  /* Declarative body scroll lock synced from React state */
+  /* Lenis smooth scrolling on desktop & mobile (skipped only for reduced-motion).
+     Ticker callback is only attached while scrolling is unlocked on Floors 01–04. */
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return undefined;
+
+    const lenis = new Lenis({
+      duration: 0.45,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      syncTouch: true,
+      syncTouchLerp: 0.1,
+      touchInertiaExponent: 1.5,
+      touchMultiplier: 1,
+      autoRaf: false,
+      autoResize: true,
+      virtualScroll: ({ deltaY, event }) => {
+        const s = stateRef.current;
+        if (s.isLobby || s.isSliding || s.isBusy) return false;
+        if (s.currentFloor === "comparison" && window.scrollY <= 2) {
+          const isTouch = event?.type?.startsWith("touch");
+          if (deltaY < (isTouch ? -24 : -18)) return false;
+        }
+        return true;
+      },
+    });
+
+    const onTick = (time) => {
+      lenis.raf(time * 1000);
+    };
+
+    lenisRef.current = lenis;
+    tickerCbRef.current = onTick;
+
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.lagSmoothing(0);
+
+    const s = stateRef.current;
+    if (s.isLobby || s.isSliding || s.isBusy) {
+      lenis.stop();
+    } else {
+      gsap.ticker.add(onTick);
+    }
+
+    return () => {
+      gsap.ticker.remove(onTick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+      lenisRef.current = null;
+      tickerCbRef.current = null;
+    };
+  }, []);
+
+  /* Declarative body scroll lock + conditional Lenis ticker synced from React state */
   useEffect(() => {
     const locked = isLobby || isSliding || isBusy;
     document.body.style.overflowY = locked ? "hidden" : "";
+    const lenis = lenisRef.current;
+    const onTick = tickerCbRef.current;
+    if (lenis && onTick) {
+      if (locked) {
+        gsap.ticker.remove(onTick);
+        lenis.stop();
+      } else {
+        lenis.resize();
+        lenis.start();
+        gsap.ticker.add(onTick);
+      }
+    }
     return () => {
       document.body.style.overflowY = "";
+      if (onTick) gsap.ticker.remove(onTick);
     };
   }, [isLobby, isSliding, isBusy]);
 

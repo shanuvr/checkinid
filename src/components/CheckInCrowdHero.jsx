@@ -1425,6 +1425,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
         createPortal(
           <div
             data-modal-open="true"
+            data-lenis-prevent="true"
             className="fixed inset-0 z-[9000] flex items-center justify-center bg-cid-navy/75 backdrop-blur-sm p-4"
             role="dialog"
             aria-modal="true"

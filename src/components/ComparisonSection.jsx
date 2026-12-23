@@ -29,6 +29,7 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
   const fastGuestsRef = useRef([]);
   const fastBadgesRef = useRef([]);
   const slowGuestsRef = useRef([]);
+  const qrStandeeRef = useRef(null);
 
   // Crisp GSAP editorial text-reveal whenever Floor 01 is entered (never reverts mid-scroll toward 02)
   useEffect(() => {
@@ -81,14 +82,35 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const anims = [];
+    const fastTimelines = [];
     const firstFast = fastGuestsRef.current[0];
     const laneEl = firstFast?.parentElement || root;
     let laneW = laneEl.clientWidth || root.clientWidth || 600;
     let guestW = firstFast?.offsetWidth || 90;
+    let qrCenterX = laneW * 0.4;
+    let qrHalfW = 18;
     const measureLane = () => {
-      laneW = laneEl.clientWidth || root.clientWidth || laneW || 600;
-      guestW = fastGuestsRef.current[0]?.offsetWidth || guestW || 90;
+      const nextLaneW = laneEl.clientWidth || root.clientWidth || laneW || 600;
+      const nextGuestW = fastGuestsRef.current[0]?.offsetWidth || guestW || 90;
+      const qrEl = qrStandeeRef.current;
+      const nextQrCenterX = qrEl ? qrEl.offsetLeft : nextLaneW * 0.4;
+      const nextQrHalfW = qrEl ? qrEl.offsetWidth / 2 : 18;
+      const changed =
+        Math.abs(nextLaneW - laneW) > 1 ||
+        Math.abs(nextGuestW - guestW) > 1 ||
+        Math.abs(nextQrCenterX - qrCenterX) > 1;
+      laneW = nextLaneW;
+      guestW = nextGuestW;
+      qrCenterX = nextQrCenterX;
+      qrHalfW = nextQrHalfW;
+      if (changed) {
+        fastTimelines.forEach((tl) => {
+          const prog = tl.progress();
+          tl.invalidate().progress(prog);
+        });
+      }
     };
+    measureLane();
     const laneRO =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureLane) : null;
     laneRO?.observe(laneEl);
@@ -144,56 +166,75 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
         })
       );
 
-      /* 2. RIGHT STAGE (Calm Check-InID flow): unhurried arrival -> ✓ -> room! */
-      const LOOP_DUR = 9.2;
+      /* 2. RIGHT STAGE (Calm Check-InID flow): walk to QR -> stop & scan -> ✓ -> room! */
+      const LOOP_DUR = 10.0;
       const STAGGER = LOOP_DUR / FAST_FLOW.length;
+      const startX = () => -guestW - 16;
+      // Align the guest's outstretched right hand & phone directly with the QR standee
+      const stopX = () => qrCenterX - guestW * 0.82 - qrHalfW * 0.6;
+      const exitX = () => laneW + 16;
 
       fastGuestsRef.current.forEach((el, i) => {
         if (!el) return;
         const badge = fastBadgesRef.current[i];
-        const xAt = (ratio) => () => ratio * laneW - guestW / 2;
 
         const tl = gsap.timeline({
           repeat: -1,
           repeatDelay: 0,
         });
 
-        // Walk in from left smoothly & calmly (transform-only, no layout per frame)
+        // 1. Walk steadily in from the left and stop cleanly right in front of the QR standee
         tl.fromTo(
           el,
-          { x: xAt(-0.16), opacity: 0, y: 0 },
-          { x: xAt(0.34), opacity: 1, duration: 2.4, ease: "power1.out" }
+          { x: startX, y: 0 },
+          { x: stopX, duration: 2.1, ease: "none" },
+          0
+        );
+        tl.fromTo(
+          el,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.35, ease: "power1.out" },
+          0
         );
 
-        // Quick QR check-in pause + gentle hop + emerald checkmark pop!
+        // 2. Brief full stop at the QR standee while scanning phone
+        tl.to(el, { duration: 0.42 });
+
+        // 3. Verified! Gentle happy hop + emerald checkmark pop right at the QR standee
         tl.to(el, { y: -6, duration: 0.2, ease: "power2.out" });
         if (badge) {
           tl.fromTo(
             badge,
             { scale: 0, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2)" },
+            { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(2)" },
             "<"
           );
         }
         tl.to(el, { y: 0, duration: 0.22, ease: "bounce.out" });
 
-        // Calm smiling hold so the verified badge reads clearly
-        tl.to(el, { duration: 0.9 });
+        // 4. Short smiling pause so the verified badge reads clearly before departing
+        tl.to(el, { duration: 0.45 });
 
-        // Stroll calmly right past QR standee toward their room!
+        // 5. Walk briskly and evenly past the QR standee toward their room (no pile-up!)
         tl.to(el, {
-          x: xAt(1.08),
-          opacity: 0.15,
-          duration: 3.1,
-          ease: "power1.in",
+          x: exitX,
+          duration: 3.0,
+          ease: "none",
         });
+        tl.to(el, { opacity: 0, duration: 0.45, ease: "power1.in" }, "-=0.45");
 
         if (badge) {
           tl.set(badge, { scale: 0, opacity: 0 });
         }
 
-        // Offset each traveler evenly so there's always a gentle, steady stream
+        // Keep exact 2.5s spacing across all 4 guests so only one scans at a time
+        const used = tl.duration();
+        if (used < LOOP_DUR) {
+          tl.to({}, { duration: LOOP_DUR - used });
+        }
+
         tl.progress((i * STAGGER) / LOOP_DUR);
+        fastTimelines.push(tl);
         anims.push(tl);
       });
 
@@ -366,7 +407,8 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
 
                                                   {/* Center subtle QR Scan checkpoint standee */}
                                                   <div
-                                                    className="absolute left-[38%] -translate-x-1/2 bottom-[12px] sm:bottom-[24px] z-[2] flex flex-col items-center pointer-events-none"
+                                                    ref={qrStandeeRef}
+                                                    className="absolute left-[40%] -translate-x-1/2 bottom-[12px] sm:bottom-[24px] z-[2] flex flex-col items-center pointer-events-none"
                                                     aria-hidden="true"
                                                   >
                                                           <div className="relative grid place-items-center mb-1">

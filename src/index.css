@@ -46,6 +46,11 @@
   }
 }
 
+/* Ensure embedded video iframe inside portal modal always stays interactive under Lenis */
+html.lenis.lenis-smooth [data-modal-open="true"] iframe {
+  pointer-events: auto;
+}
+
 /* Static small viewport height for in-flow sections (prevents mobile URL-bar jump scroll) */
 .h-viewport {
   height: 100vh;
