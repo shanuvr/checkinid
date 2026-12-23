@@ -1219,12 +1219,13 @@ export function CheckInCrowdHero({
           <br />
           Zero app installation required.
         </p>
-        <div className="ctas relative z-10 flex items-center justify-center flex-nowrap sm:flex-wrap gap-2 sm:gap-3.5 mt-3.5 sm:mt-[clamp(16px,2.5vh,26px)] w-full max-w-[360px] sm:max-w-none">
+        <div className="ctas relative z-20 pointer-events-auto flex items-center justify-center flex-nowrap sm:flex-wrap gap-2 sm:gap-3.5 mt-3.5 sm:mt-[clamp(16px,2.5vh,26px)] w-full max-w-[360px] sm:max-w-none">
           <a
-            className="btn group relative z-10 touch-manipulation inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px"
+            className="btn group relative z-10 pointer-events-auto touch-manipulation inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[40px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full text-white text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap no-underline shadow-[0_12px_26px_-14px_rgba(5,122,85,.65)] transition-all duration-250 hover:-translate-y-px active:scale-95"
             style={{ background: "linear-gradient(180deg,#057a55 0%,#046245 100%)" }}
             href={demoHref}
             onClick={(e) => {
+              e.stopPropagation();
               if (onContact) {
                 e.preventDefault();
                 onContact();
@@ -1235,10 +1236,13 @@ export function CheckInCrowdHero({
           </a>
           <button
             type="button"
-            onClick={() => setVideoOpen(true)}
-            className="btn relative z-10 touch-manipulation select-none inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[38px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-cid-navy/28"
+            onClick={(e) => {
+              e.stopPropagation();
+              setVideoOpen(true);
+            }}
+            className="btn relative z-10 pointer-events-auto touch-manipulation select-none inline-flex items-center justify-center gap-1.5 sm:gap-2 h-[40px] sm:h-[clamp(44px,5.8vh,50px)] px-3.5 sm:px-[clamp(22px,2.4vw,30px)] rounded-full border border-cid-navy/16 bg-white/88 backdrop-blur-[10px] text-cid-navy text-[12px] sm:text-[clamp(14px,1.8vh,15.5px)] font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-cid-navy/28 active:scale-95"
           >
-            <svg width="10" height="11" viewBox="0 0 11 12" fill="none" aria-hidden="true">
+            <svg width="10" height="11" viewBox="0 0 11 12" fill="none" aria-hidden="true" className="pointer-events-none">
               <path d="M1.5 1.3 9.7 6l-8.2 4.7V1.3Z" fill="#041c2c" />
             </svg>
             Watch Demo
