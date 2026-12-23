@@ -104,15 +104,16 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
   const loopControlRef = useRef(null);
   const [guests, setGuests] = useState(INITIAL_GUESTS);
   const [videoOpen, setVideoOpen] = useState(false);
+  const visualActive = isActive && !videoOpen;
 
   useEffect(() => {
-    isActiveRef.current = isActive;
-    if (isActive) {
+    isActiveRef.current = visualActive;
+    if (visualActive) {
       loopControlRef.current?.start();
     } else {
       loopControlRef.current?.stop();
     }
-  }, [isActive]);
+  }, [visualActive]);
 
   useEffect(() => {
     onModalChange?.(videoOpen);
@@ -147,6 +148,10 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     let BY = 380;
     let liftX = 88;
     let hasLift = W >= 640;
+    let guestW = 100;
+    let guestTop = 0;
+    let guestH = 150;
+    let bgW = 68;
 
     const measure = () => {
       W = root.clientWidth;
@@ -167,6 +172,15 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
         const lRect = lEl.getBoundingClientRect();
         liftX = ((lRect.left - rRect.left + lRect.width / 2) / W) * 100;
       }
+      // Cache fixed character dimensions so the 60fps loop never reads layout.
+      const gEl = root.querySelector(".guest");
+      if (gEl) {
+        guestW = gEl.offsetWidth || 100;
+        guestTop = gEl.offsetTop;
+        guestH = gEl.offsetHeight || 150;
+      }
+      const b0 = bgElsRef.current[0];
+      if (b0) bgW = b0.offsetWidth || 68;
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -213,6 +227,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
     tip.innerHTML = '<div class="cen"><div class="tbox"></div></div>';
     root.appendChild(tip);
     const tbox = tip.querySelector(".tbox");
+    let tboxW = 240;
 
     const btile = $(".btile");
     const cbox = $(".cbox");
@@ -279,6 +294,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
       const set = () => {
         tbox.className = "tbox reply";
         tbox.innerHTML = `<span class="tg ${d.rc}">${d.rtag}</span>${d.reply}`;
+        tboxW = tbox.offsetWidth || 240;
       };
       gsap.killTweensOf(tbox);
       if (frozen) {
@@ -646,8 +662,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
         const el = guestElsRef.current[gs.id];
         if (!el) continue;
 
-        const w = el.offsetWidth || 100;
-        const px = (gs.x / 100) * W - w / 2;
+        const px = (gs.x / 100) * W - guestW / 2;
         const bob =
           moving && !gs.inLift
             ? -Math.abs(Math.sin(now * Math.PI * 2.1 + gs.ph)) * 3.5
@@ -733,8 +748,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
           return;
         }
         b.x += b.dir * b.speed * dt;
-        const bw = el.offsetWidth || 68;
-        const bx = (b.x / 100) * W - bw / 2;
+        const bx = (b.x / 100) * W - bgW / 2;
         const bb = -Math.abs(Math.sin(now * Math.PI * 1.3 + b.ph)) * 1.6;
         el.style.opacity = "0.52";
         el.style.transform = `translate3d(${bx.toFixed(1)}px,${bb.toFixed(
@@ -769,6 +783,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
             active.st = 1;
             tbox.className = "tbox";
             tbox.innerHTML = `<span class="tg ${d.tc}">${d.tag}</span>${d.signal}`;
+            tboxW = tbox.offsetWidth || 240;
             pop(tbox, true);
           }
           if (active.st < 2 && a >= 0.8) {
@@ -812,12 +827,17 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
             active = null;
             nextCheckInAt = now + 0.35;
           } else {
-            const gRect = el.getBoundingClientRect();
-            const hx = gRect.left - rRect.left + gRect.width * 0.56;
-            const hy = gRect.top - rRect.top + gRect.height * 0.24;
+            const scale = gs.inLift ? 0.84 : 1;
+            const px = (gs.x / 100) * W - guestW / 2;
+            const bob =
+              Math.abs(gs.targetX - gs.x) > 0.35 && !gs.inLift
+                ? -Math.abs(Math.sin(now * Math.PI * 2.1 + gs.ph)) * 3.5
+                : Math.sin(now * Math.PI * 0.45 + gs.ph) * 1.0;
+            const hx = px + guestW * scale * 0.56;
+            const hy = guestTop + bob + guestH * scale * 0.24;
 
             // Clamp bubble horizontally & keep safely clear of center typing pill (.cbox)
-            const boxW = Math.max(180, tbox.offsetWidth || 240);
+            const boxW = Math.max(180, tboxW);
             const halfW = boxW / 2;
             let tipX = Math.max(halfW + 14, Math.min(W - halfW - 14, hx));
             const tipY = hy - 34;
@@ -851,6 +871,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
       active = { guestId: INITIAL_GUESTS[0].id, d: sample, t0: 0, st: 2 };
       tbox.className = "tbox";
       tbox.innerHTML = `<span class="tg ${sample.tc}">${sample.tag}</span>${sample.signal}`;
+      tboxW = tbox.offsetWidth || 240;
       clab.textContent = sample.lab;
       ctxt.textContent = sample.line;
       gsap.set([tbox, cbox], { scale: 1, opacity: 1 });
@@ -1078,7 +1099,7 @@ export const CheckInCrowdHero = memo(function CheckInCrowdHero({
   return (
     <section
       ref={rootRef}
-      data-active={isActive ? "true" : "false"}
+      data-active={visualActive ? "true" : "false"}
       className={`cid-hero [--ac:5,150,105] [--m-floor:calc(22px+env(safe-area-inset-bottom,0px))] relative w-full h-viewport min-h-0 overflow-hidden flex flex-col bg-cid-bg text-cid-navy font-sans antialiased text-left ${className}`}
     >
       {/* Ambient background */}

@@ -97,9 +97,18 @@ export const ContactSection = memo(function ContactSection() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const anims = [];
+    let laneW = lane.offsetWidth || 960;
+    const laneRO =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver((entries) => {
+            const next = entries[0]?.contentRect?.width;
+            if (next) laneW = next;
+          })
+        : null;
+    laneRO?.observe(lane);
 
     const ctx = gsap.context(() => {
-      const getW = () => lane.offsetWidth || 960;
+      const getW = () => laneW;
 
       WALKERS.forEach((w, i) => {
         const el = walkerRefs.current[i];
@@ -182,6 +191,7 @@ export const ContactSection = memo(function ContactSection() {
 
     return () => {
       observer?.disconnect();
+      laneRO?.disconnect();
       ctx.revert();
     };
   }, []);

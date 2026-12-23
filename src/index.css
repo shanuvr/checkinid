@@ -75,6 +75,7 @@
 .cid-blob-2 { animation: cid-d2 28s ease-in-out infinite alternate; }
 .cid-blob-3 { animation: cid-d3 26s ease-in-out infinite alternate; }
 .cid-blob-4 { animation: cid-d2 20s ease-in-out infinite alternate-reverse; }
+.cid-hero[data-active="false"] .cid-caret,
 .cid-hero[data-active="false"] .cid-blob-1,
 .cid-hero[data-active="false"] .cid-blob-2,
 .cid-hero[data-active="false"] .cid-blob-3,

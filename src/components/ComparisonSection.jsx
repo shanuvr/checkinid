@@ -81,6 +81,17 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const anims = [];
+    const firstFast = fastGuestsRef.current[0];
+    const laneEl = firstFast?.parentElement || root;
+    let laneW = laneEl.clientWidth || root.clientWidth || 600;
+    let guestW = firstFast?.offsetWidth || 90;
+    const measureLane = () => {
+      laneW = laneEl.clientWidth || root.clientWidth || laneW || 600;
+      guestW = fastGuestsRef.current[0]?.offsetWidth || guestW || 90;
+    };
+    const laneRO =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureLane) : null;
+    laneRO?.observe(laneEl);
 
     const ctx = gsap.context(() => {
       /* 1. LEFT STAGE (Slow paper queue): gentle impatient fidgeting & slow sigh bob */
@@ -140,9 +151,7 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
       fastGuestsRef.current.forEach((el, i) => {
         if (!el) return;
         const badge = fastBadgesRef.current[i];
-        const laneW = () => el.parentElement?.clientWidth || root.clientWidth || 600;
-        const centerOffset = () => el.offsetWidth / 2;
-        const xAt = (ratio) => () => ratio * laneW() - centerOffset();
+        const xAt = (ratio) => () => ratio * laneW - guestW / 2;
 
         const tl = gsap.timeline({
           repeat: -1,
@@ -219,6 +228,7 @@ export const ComparisonSection = memo(function ComparisonSection({ entered = tru
 
     return () => {
       observer?.disconnect();
+      laneRO?.disconnect();
       ctx.revert();
     };
   }, []);

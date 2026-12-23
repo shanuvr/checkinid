@@ -13,6 +13,7 @@ import {
 } from "./components/ElevatorPreloader";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const FLOOR_META = {
   lobby: { order: 0, code: "L", label: "Lobby · Home" },
@@ -88,14 +89,22 @@ export function App() {
      them on every scroll frame. */
   useEffect(() => {
     measureSectionTops();
-    const onResize = () => measureSectionTops();
-    window.addEventListener("resize", onResize, { passive: true });
+    let resizeRaf = 0;
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        measureSectionTops();
+      });
+    };
     const onLoad = () => measureSectionTops();
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("load", onLoad);
     document.fonts?.ready?.then(measureSectionTops).catch(() => {});
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", onLoad);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
     };
   }, [measureSectionTops]);
 
@@ -164,9 +173,6 @@ export function App() {
         slideTimerRef.current = null;
         stateRef.current = { ...stateRef.current, isSliding: false };
         setIsSliding(false);
-        if (targetFloor === "comparison" && window.scrollY <= 4) {
-          requestAnimationFrame(() => ScrollTrigger.refresh());
-        }
       }, SLIDE_DURATION_MS);
     },
     [clearTimers, jumpToOffset]
@@ -218,8 +224,12 @@ export function App() {
     };
   }, []);
 
-  /* Wheel, touch, and keyboard transitions between Lobby (L) and Before & After (01) */
+  /* Wheel, touch, and keyboard transitions between Lobby (L) and Before & After (01).
+     Only attach these non-passive listeners on those two floors so native scrolling
+     through 02 / 03 / 04 stays fully compositor-driven with zero interception latency. */
+  const interceptBoundary = currentFloor === "lobby" || currentFloor === "comparison";
   useEffect(() => {
+    if (!interceptBoundary) return undefined;
     let touchStartY = 0;
     let touchStartedAtTop = false;
     let touchStartedInteractive = false;
@@ -317,7 +327,7 @@ export function App() {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKey);
     };
-  }, [triggerDeckSlide]);
+  }, [interceptBoundary, triggerDeckSlide]);
 
   const handleRevealStart = useCallback(() => {
     setStartReveal(true);
@@ -383,9 +393,6 @@ export function App() {
       snapRaf2Ref.current = requestAnimationFrame(() => {
         snapRaf2Ref.current = null;
         setSnapMode(false);
-        if (target !== "lobby") {
-          ScrollTrigger.refresh();
-        }
       });
     });
   }, [jumpToOffset, measureSectionTops]);
@@ -432,7 +439,7 @@ export function App() {
         >
           <CheckInCrowdHero
             startReveal={startReveal}
-            isActive={isLobby}
+            isActive={isLobby && !showPreloader && !liftRide}
             onHowItWorks={handleHowItWorks}
             onFeatures={handleFeatures}
             onContact={handleContact}
