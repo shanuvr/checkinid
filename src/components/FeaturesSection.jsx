@@ -91,30 +91,30 @@ const FIRST_STEPS = [
 const RETURN_STEPS = [
   ["✓", "We recognise the guest", "Name and family details are saved"],
   ["1", "Confirm with one code", "No forms to fill again"],
-  ["3", "Room 304 is ready", "Go straight to the room"],
+  ["2", "Room 304 is ready", "Go straight to the room"],
 ];
 
 function StartCheckInVisual() {
   return (
-    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-5 sm:p-6 shadow-[0_26px_64px_-34px_rgba(4,28,44,.24)]">
       <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
         On the guest’s phone
       </span>
 
-      <div className="mt-3.5 rounded-2xl bg-cid-bg border border-cid-navy/8 p-3.5 sm:p-5">
+      <div className="mt-4 rounded-2xl bg-cid-bg border border-cid-navy/8 p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <span className="w-10 h-10 rounded-2xl bg-cid-navy text-[#6ee7b7] grid place-items-center text-[13px] font-bold shrink-0">
             QR
           </span>
-          <div>
-            <b className="block text-[15px] text-cid-navy">Hotel check-in</b>
-            <span className="block text-[12.5px] text-cid-muted">
+          <div className="min-w-0">
+            <b className="block text-[15px] text-cid-navy leading-snug">Hotel check-in</b>
+            <span className="block text-[12.5px] text-cid-muted mt-0.5">
               Opens in the browser · No app
             </span>
           </div>
         </div>
 
-        <ol className="mt-3.5 space-y-2 p-0 list-none">
+        <ol className="mt-4 space-y-2.5 p-0 list-none">
           {[
             ["1", "Scan the QR code", "At the reception desk or in your room"],
             ["2", "Enter phone number", "A one-time code confirms it is you"],
@@ -122,23 +122,23 @@ function StartCheckInVisual() {
           ].map(([n, title, sub]) => (
             <li
               key={n}
-              className="flex items-start gap-2.5 rounded-2xl bg-white border border-cid-navy/8 px-3 py-2.5 sm:px-4 sm:py-3"
+              className="flex items-start gap-3 rounded-2xl bg-white border border-cid-navy/8 px-3.5 py-3 sm:px-4 sm:py-3.5"
             >
               <span className="w-6 h-6 rounded-full bg-cid-mint text-cid-emerald-dark grid place-items-center text-[11px] font-bold shrink-0 mt-0.5">
                 {n}
               </span>
-              <div>
-                <b className="block text-[13px] sm:text-[14px] text-cid-navy leading-snug">
+              <div className="min-w-0">
+                <b className="block text-[13.5px] sm:text-[14px] text-cid-navy leading-snug">
                   {title}
                 </b>
-                <span className="block mt-0.5 text-[11.5px] text-cid-muted">{sub}</span>
+                <span className="block mt-0.5 text-[12px] leading-relaxed text-cid-muted">{sub}</span>
               </div>
             </li>
           ))}
         </ol>
       </div>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-cid-muted hidden sm:block">
+      <p className="mt-3.5 text-[12px] leading-relaxed text-cid-muted hidden sm:block">
         Works on any smartphone browser. Nothing to install.
       </p>
     </div>
@@ -150,8 +150,8 @@ function GuestMemoryVisual() {
   const steps = mode === "return" ? RETURN_STEPS : FIRST_STEPS;
 
   return (
-    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-5 sm:p-6 shadow-[0_26px_64px_-34px_rgba(4,28,44,.24)]">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
           Guest profile
         </span>
@@ -164,7 +164,7 @@ function GuestMemoryVisual() {
             type="button"
             aria-pressed={mode === "first"}
             onClick={() => setMode("first")}
-            className={`h-8 px-3.5 rounded-full text-[12px] font-medium cursor-pointer transition-colors ${
+            className={`h-8 px-3.5 rounded-full text-[12px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
               mode === "first"
                 ? "bg-white text-cid-navy shadow-[0_2px_8px_-2px_rgba(4,28,44,.18)]"
                 : "text-cid-muted hover:text-cid-navy"
@@ -176,7 +176,7 @@ function GuestMemoryVisual() {
             type="button"
             aria-pressed={mode === "return"}
             onClick={() => setMode("return")}
-            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
               mode === "return"
                 ? "bg-cid-emerald text-white shadow-[0_2px_8px_-2px_rgba(4,28,44,.22)]"
                 : "text-cid-muted hover:text-cid-navy"
@@ -187,8 +187,8 @@ function GuestMemoryVisual() {
         </div>
       </div>
 
-      <div className="mt-3.5 flex items-center gap-3">
-        <div className="flex -space-x-2.5" aria-hidden="true">
+      <div className="mt-4 flex items-center gap-3.5">
+        <div className="flex -space-x-1.5 shrink-0" aria-hidden="true">
           {[
             ["AM", "#059669"],
             ["SM", "#0d9488"],
@@ -196,14 +196,14 @@ function GuestMemoryVisual() {
           ].map(([initials, bg]) => (
             <span
               key={initials}
-              className="w-9 h-9 rounded-full grid place-items-center text-[11px] font-bold text-white ring-2 ring-white"
+              className="w-9 h-9 rounded-full grid place-items-center text-[10.5px] font-bold text-white ring-[2.5px] ring-white"
               style={{ background: bg }}
             >
               {initials}
             </span>
           ))}
         </div>
-        <div>
+        <div className="min-w-0">
           <b className="block text-[16px] sm:text-[18px] leading-tight text-cid-navy">
             Mehta Family
           </b>
@@ -213,24 +213,24 @@ function GuestMemoryVisual() {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-4 flex flex-wrap gap-2">
         {["Phone saved", "3 family members", "Last room 304"].map((chip) => (
           <span
             key={chip}
-            className="px-2.5 py-1 rounded-full bg-cid-mint border border-cid-emerald/15 text-[11px] font-medium text-cid-emerald-dark"
+            className="px-2.5 py-1 rounded-full bg-cid-mint border border-cid-emerald/15 text-[11px] font-medium text-cid-emerald-dark whitespace-nowrap"
           >
             {chip}
           </span>
         ))}
       </div>
 
-      <div className="mt-2.5 space-y-1.5">
+      <div className="mt-4 space-y-2">
         {steps.map(([mark, title, meta]) => {
           const isReturn = mode === "return";
           return (
             <div
               key={title}
-              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl border ${
+              className={`flex items-center justify-between gap-3 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border ${
                 isReturn
                   ? "bg-[#f2fbf8] border-cid-emerald/25"
                   : "bg-cid-bg border-cid-navy/8"
@@ -247,11 +247,11 @@ function GuestMemoryVisual() {
                 >
                   {mark}
                 </span>
-                <span className="text-[13px] sm:text-[14px] font-semibold text-cid-navy leading-snug">
+                <span className="text-[13.5px] sm:text-[14px] font-semibold text-cid-navy leading-snug">
                   {title}
                 </span>
               </div>
-              <span className="hidden sm:block text-[11px] text-cid-muted text-right shrink-0">
+              <span className="hidden sm:block text-[11.5px] text-cid-muted text-right shrink-0">
                 {meta}
               </span>
             </div>
@@ -259,7 +259,7 @@ function GuestMemoryVisual() {
         })}
       </div>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-cid-muted hidden sm:block">
+      <p className="mt-3.5 text-[12px] leading-relaxed text-cid-muted hidden sm:block">
         {mode === "return"
           ? "Returning guests confirm one code instead of filling the whole form again."
           : "The first stay sets everything up. Future stays become quick and simple."}
@@ -273,7 +273,7 @@ function BrandVisual() {
   const brand = BRANDS[brandIdx];
 
   return (
-    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-5 sm:p-6 shadow-[0_26px_64px_-34px_rgba(4,28,44,.24)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
           What the guest sees
@@ -285,7 +285,7 @@ function BrandVisual() {
               type="button"
               aria-pressed={i === brandIdx}
               onClick={() => setBrandIdx(i)}
-              className={`h-8 px-3 rounded-full text-[11.5px] font-medium border cursor-pointer transition-colors ${
+              className={`h-8 px-3 rounded-full text-[11.5px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${
                 i === brandIdx
                   ? "bg-cid-navy border-cid-navy text-white"
                   : "bg-cid-bg border-cid-navy/12 text-cid-muted hover:border-cid-emerald/40 hover:text-cid-navy"
@@ -298,7 +298,7 @@ function BrandVisual() {
       </div>
 
       <div
-        className="mt-3.5 rounded-2xl p-3.5 sm:p-5 border transition-colors duration-300"
+        className="mt-4 rounded-2xl p-4 sm:p-5 border transition-colors duration-300"
         style={{ background: brand.soft, borderColor: `${brand.accent}26` }}
       >
         <div className="flex items-center gap-3">
@@ -362,18 +362,18 @@ function BrandVisual() {
 
 function ApprovalVisual() {
   return (
-    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-5 sm:p-6 shadow-[0_26px_64px_-34px_rgba(4,28,44,.24)]">
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-cid-navy/8">
         <span className="text-[14px] sm:text-[15px] font-bold text-cid-navy">
           Today’s arrivals
         </span>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cid-mint text-cid-emerald-dark text-[11px] font-semibold">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cid-mint text-cid-emerald-dark text-[11px] font-semibold whitespace-nowrap">
           <span className="w-1.5 h-1.5 rounded-full bg-cid-emerald-bright" aria-hidden="true" />
           Staff screen
         </span>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-cid-emerald/30 bg-[#f2fbf8] p-3.5">
+      <div className="mt-4 rounded-2xl border border-cid-emerald/30 bg-[#f2fbf8] p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <b className="block text-[14px] sm:text-[15px] text-cid-navy">
@@ -450,8 +450,8 @@ function ApprovalVisual() {
 
 function CheckoutVisual() {
   return (
-    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
-      <div className="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-cid-navy to-[#083344] text-white flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-5 sm:p-6 shadow-[0_26px_64px_-34px_rgba(4,28,44,.24)]">
+      <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-cid-navy to-[#083344] text-white flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#6ee7b7]">
             Guest page
@@ -468,8 +468,8 @@ function CheckoutVisual() {
         </span>
       </div>
 
-      <div className="mt-3 space-y-2">
-        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
+      <div className="mt-3.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
           <div>
             <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
               Wi-Fi
@@ -483,7 +483,7 @@ function CheckoutVisual() {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-cid-bg border border-cid-navy/8">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
           <div>
             <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
               Your bill
@@ -498,7 +498,7 @@ function CheckoutVisual() {
         </div>
       </div>
 
-      <div className="mt-3 px-3.5 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
+      <div className="mt-3 px-4 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[13px] font-semibold text-cid-navy">
             Pay the hotel directly
@@ -507,7 +507,7 @@ function CheckoutVisual() {
             {["Google Pay", "PhonePe", "Paytm"].map((app) => (
               <span
                 key={app}
-                className="px-2.5 py-1 rounded-full bg-white border border-cid-navy/10 text-[11px] font-medium text-cid-ink"
+                className="px-2.5 py-1 rounded-full bg-white border border-cid-navy/10 text-[11px] font-medium text-cid-ink whitespace-nowrap"
               >
                 {app}
               </span>
@@ -516,7 +516,7 @@ function CheckoutVisual() {
         </div>
       </div>
 
-      <div className="mt-3 px-3.5 py-3 rounded-2xl bg-cid-navy text-white flex items-center justify-between gap-3">
+      <div className="mt-3 px-4 py-3.5 rounded-2xl bg-cid-navy text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <b className="block text-[13.5px] sm:text-[14.5px] leading-snug">
             Check out from the phone
@@ -526,7 +526,7 @@ function CheckoutVisual() {
           </span>
         </div>
         <span
-          className="shrink-0 inline-flex items-center justify-center h-9 px-4 rounded-full bg-cid-emerald-bright text-cid-navy text-[12px] font-bold"
+          className="self-start sm:self-center shrink-0 inline-flex items-center justify-center h-9 px-4 rounded-full bg-cid-emerald-bright text-cid-navy text-[12px] font-bold whitespace-nowrap"
           aria-hidden="true"
         >
           Check out →
@@ -635,21 +635,21 @@ export const FeaturesSection = memo(function FeaturesSection() {
     <section
       id="features"
       ref={sectionRef}
-      className="relative w-full bg-cid-bg text-cid-navy font-sans px-4 sm:px-8 py-10 sm:py-16 lg:py-20 border-t border-cid-navy/6 overflow-hidden"
+      className="relative w-full bg-cid-bg text-cid-navy font-sans px-5 sm:px-8 md:pr-24 lg:pr-28 py-14 sm:py-20 lg:py-24 border-t border-cid-navy/6 overflow-hidden"
       style={{
         background:
           "radial-gradient(ellipse 55% 30% at 12% 8%, rgba(167,243,208,.22), transparent 70%), radial-gradient(ellipse 50% 32% at 90% 92%, rgba(94,234,212,.15), transparent 70%), #f8fffe",
       }}
       aria-label="Check-InID Features"
     >
-      <div className="max-w-[1160px] w-full mx-auto">
-        <header className="feat-header text-center max-w-[720px] mx-auto">
-          <div className="inline-flex items-center justify-center gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
+      <div className="max-w-[1140px] w-full mx-auto">
+        <header className="feat-header text-center max-w-[700px] mx-auto px-9 sm:px-0">
+          <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
             <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
             <span className="feat-eyebrow-txt">03 · Features</span>
             <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
           </div>
-          <h2 className="mt-2.5 font-serif text-[clamp(26px,min(4.2vw,5.4vh),46px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
+          <h2 className="mt-3 font-serif text-[clamp(26px,6.8vw,34px)] sm:text-[clamp(30px,min(4.2vw,5.4vh),46px)] leading-[1.08] sm:leading-[1.04] tracking-[-0.03em] font-semibold text-cid-navy">
             <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
               <span className="feat-word inline-block">Everything</span>{" "}
               <span className="feat-word inline-block">your</span>{" "}
@@ -663,19 +663,19 @@ export const FeaturesSection = memo(function FeaturesSection() {
               </em>
             </span>
           </h2>
-          <p className="feat-sub mt-2.5 sm:mt-3 text-[13.5px] sm:text-[15.5px] leading-relaxed text-cid-muted max-w-[600px] mx-auto">
+          <p className="feat-sub mt-3.5 text-[14px] sm:text-[15.5px] leading-[1.6] text-cid-muted max-w-[560px] mx-auto">
             Check-InID lets guests check in from their own phone — no app, no paperwork — while your front desk stays in control. Here is how it works, in plain words.
           </p>
         </header>
 
-        <div className="mt-8 sm:mt-12 lg:mt-16 flex flex-col gap-8 sm:gap-12 lg:gap-14">
+        <div className="mt-12 sm:mt-16 lg:mt-20 flex flex-col gap-12 sm:gap-16 lg:gap-20">
           {STEPS.map((step, idx) => {
             const flip = idx % 2 === 1;
             return (
               <article
                 key={step.id}
-                className={`feat-chapter grid grid-cols-1 lg:grid-cols-2 items-center gap-4 sm:gap-8 lg:gap-14 xl:gap-16 ${
-                  idx > 0 ? "pt-8 sm:pt-12 lg:pt-14 border-t border-cid-navy/6" : ""
+                className={`feat-chapter grid grid-cols-1 lg:grid-cols-2 items-center gap-6 sm:gap-10 lg:gap-14 xl:gap-16 ${
+                  idx > 0 ? "pt-12 sm:pt-16 lg:pt-20 border-t border-cid-navy/6" : ""
                 }`}
               >
                 <div
@@ -684,7 +684,7 @@ export const FeaturesSection = memo(function FeaturesSection() {
                     flip ? "lg:order-2 lg:justify-self-end" : "lg:order-1"
                   }`}
                 >
-                  <div className="inline-flex items-center gap-2.5">
+                  <div className="inline-flex items-center gap-2.5 pr-10 sm:pr-0">
                     <span className="font-mono text-[11px] font-semibold text-cid-emerald">
                       {step.num}
                     </span>
@@ -694,30 +694,30 @@ export const FeaturesSection = memo(function FeaturesSection() {
                     </span>
                   </div>
 
-                  <h3 className="mt-2 font-serif text-[clamp(22px,5.6vw,30px)] sm:text-[clamp(26px,3vw,36px)] lg:text-[clamp(26px,min(3.2vw,4.2vh),38px)] leading-[1.08] tracking-[-0.028em] font-semibold text-cid-navy">
+                  <h3 className="mt-2.5 pr-8 sm:pr-0 font-serif text-[clamp(24px,6.2vw,30px)] sm:text-[clamp(26px,3vw,36px)] lg:text-[clamp(26px,min(3.2vw,4.2vh),38px)] leading-[1.1] sm:leading-[1.08] tracking-[-0.028em] font-semibold text-cid-navy">
                     {step.title}
                   </h3>
 
-                  <p className="mt-2.5 sm:mt-3 text-[13.5px] sm:text-[15px] lg:text-[15.5px] leading-[1.5] sm:leading-[1.6] text-cid-muted">
+                  <p className="mt-3 text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.6] text-cid-muted">
                     {step.desc}
                   </p>
 
-                  <div className="mt-4 sm:mt-5 rounded-2xl bg-white/80 border border-cid-navy/8 divide-y divide-cid-navy/8">
-                    <div className="flex items-start gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
-                      <span className="inline-flex items-center gap-1.5 pt-[2px] w-[78px] sm:w-[92px] shrink-0 text-[9.5px] font-bold tracking-[0.08em] uppercase text-cid-emerald-dark">
+                  <div className="mt-5 rounded-2xl bg-white/85 border border-cid-navy/8 divide-y divide-cid-navy/8 shadow-[0_12px_30px_-24px_rgba(4,28,44,.16)]">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3 px-4 py-3 sm:py-3.5">
+                      <span className="inline-flex items-center gap-1.5 sm:pt-[2px] sm:w-[106px] shrink-0 whitespace-nowrap text-[10px] font-bold tracking-[0.09em] uppercase text-cid-emerald-dark">
                         <span className="w-1.5 h-1.5 rounded-full bg-cid-emerald-bright shrink-0" aria-hidden="true" />
                         For guests
                       </span>
-                      <p className="text-[12.5px] sm:text-[14px] leading-[1.45] text-cid-navy">
+                      <p className="text-[13.5px] sm:text-[14px] leading-[1.5] text-cid-navy">
                         {step.guest}
                       </p>
                     </div>
-                    <div className="flex items-start gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
-                      <span className="inline-flex items-center gap-1.5 pt-[2px] w-[78px] sm:w-[92px] shrink-0 text-[9.5px] font-bold tracking-[0.08em] uppercase text-cid-ink">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3 px-4 py-3 sm:py-3.5">
+                      <span className="inline-flex items-center gap-1.5 sm:pt-[2px] sm:w-[106px] shrink-0 whitespace-nowrap text-[10px] font-bold tracking-[0.09em] uppercase text-cid-ink">
                         <span className="w-1.5 h-1.5 rounded-full bg-cid-navy/50 shrink-0" aria-hidden="true" />
                         For front desk
                       </span>
-                      <p className="text-[12.5px] sm:text-[14px] leading-[1.45] text-cid-navy">
+                      <p className="text-[13.5px] sm:text-[14px] leading-[1.5] text-cid-navy">
                         {step.staff}
                       </p>
                     </div>
