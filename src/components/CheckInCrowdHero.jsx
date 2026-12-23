@@ -2,7 +2,7 @@
    boutique hotel reception desk with a Check-InID QR standee. When checked in, a digital
    pass arcs from the beacon to the front guest, they receive their emerald verified badge,
    and smoothly stroll past the desk to their room while the line steps forward. */
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { CheckInIdLogo, CheckInIdMark } from "./CheckInIdLogo";
@@ -85,7 +85,7 @@ const GREETINGS = [
 ];
 
 
-export function CheckInCrowdHero({
+export const CheckInCrowdHero = memo(function CheckInCrowdHero({
   data = DEFAULT_DATA,
   demoHref = "#contact",
   howItWorksHref = "#how-it-works",
@@ -101,11 +101,17 @@ export function CheckInCrowdHero({
   const guestElsRef = useRef({});
   const bgElsRef = useRef([]);
   const isActiveRef = useRef(isActive);
+  const loopControlRef = useRef(null);
   const [guests, setGuests] = useState(INITIAL_GUESTS);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     isActiveRef.current = isActive;
+    if (isActive) {
+      loopControlRef.current?.start();
+    } else {
+      loopControlRef.current?.stop();
+    }
   }, [isActive]);
 
   useEffect(() => {
@@ -840,8 +846,6 @@ export function CheckInCrowdHero({
       }
     };
 
-    let raf = 0;
-
     if (frozen) {
       const sample = data[0];
       active = { guestId: INITIAL_GUESTS[0].id, d: sample, t0: 0, st: 2 };
@@ -860,21 +864,32 @@ export function CheckInCrowdHero({
     } else {
       let last = performance.now();
       let now = 0;
+      let loopRaf = 0;
       const loop = (ms) => {
+        loopRaf = 0;
         const dt = Math.min(0.2, Math.max(0, (ms - last) / 1000));
         last = ms;
-        // Skip heavy canvas & DOM physics updates while Hero is hidden behind Floor 01
-        if (isActiveRef.current) {
-          now += dt;
-          tick(now, dt);
-        }
-        raf = requestAnimationFrame(loop);
+        if (!isActiveRef.current) return;
+        now += dt;
+        tick(now, dt);
+        loopRaf = requestAnimationFrame(loop);
       };
-      loop(last);
+      const start = () => {
+        if (loopRaf || !isActiveRef.current) return;
+        last = performance.now();
+        loopRaf = requestAnimationFrame(loop);
+      };
+      const stop = () => {
+        if (loopRaf) cancelAnimationFrame(loopRaf);
+        loopRaf = 0;
+      };
+      loopControlRef.current = { start, stop };
+      start();
     }
 
     return () => {
-      cancelAnimationFrame(raf);
+      loopControlRef.current?.stop();
+      loopControlRef.current = null;
       ro.disconnect();
       gsap.killTweensOf([tbox, cbox, btile, conciergeArm, conciergeHead, greetPill].filter(Boolean));
       tip.remove();
@@ -1063,14 +1078,15 @@ export function CheckInCrowdHero({
   return (
     <section
       ref={rootRef}
+      data-active={isActive ? "true" : "false"}
       className={`cid-hero [--ac:5,150,105] [--m-floor:calc(22px+env(safe-area-inset-bottom,0px))] relative w-full h-viewport min-h-0 overflow-hidden flex flex-col bg-cid-bg text-cid-navy font-sans antialiased text-left ${className}`}
     >
       {/* Ambient background */}
       <div className="absolute inset-0 overflow-hidden bg-cid-bg" aria-hidden="true">
-        <i className="cid-blob-1 absolute -left-[14%] top-[48%] w-[58%] h-[84%] rounded-full bg-[#a7f3d0] blur-[60px] opacity-20 will-change-transform" />
-        <i className="cid-blob-2 absolute left-[24%] top-[58%] w-[54%] h-[76%] rounded-full bg-[#5eead4] blur-[60px] opacity-20 will-change-transform" />
-        <i className="cid-blob-3 absolute -right-[16%] top-[42%] w-[56%] h-[88%] rounded-full bg-[#bae6fd] blur-[60px] opacity-20 will-change-transform" />
-        <i className="cid-blob-4 absolute left-[52%] top-[52%] w-[26%] h-[36%] rounded-full bg-[#d1fae5] blur-[60px] opacity-20 will-change-transform" />
+        <i className="cid-blob-1 absolute -left-[14%] top-[48%] w-[58%] h-[84%] rounded-full bg-[#a7f3d0] blur-[42px] sm:blur-[60px] opacity-20" />
+        <i className="cid-blob-2 absolute left-[24%] top-[58%] w-[54%] h-[76%] rounded-full bg-[#5eead4] blur-[42px] sm:blur-[60px] opacity-20" />
+        <i className="cid-blob-3 absolute -right-[16%] top-[42%] w-[56%] h-[88%] rounded-full bg-[#bae6fd] blur-[42px] sm:blur-[60px] opacity-20" />
+        <i className="cid-blob-4 absolute left-[52%] top-[52%] w-[26%] h-[36%] rounded-full bg-[#d1fae5] blur-[42px] sm:blur-[60px] opacity-20" />
         <div
           className="absolute -inset-x-[28%] -top-[52%] h-[112%] rounded-full"
           style={{
@@ -1078,18 +1094,6 @@ export function CheckInCrowdHero({
               "radial-gradient(closest-side, #fff 64%, rgba(255,255,255,.88) 78%, rgba(255,255,255,0) 100%)",
           }}
         />
-        <svg className="absolute inset-0 w-full h-full opacity-[0.035] pointer-events-none">
-          <filter id="cid-n">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".8"
-              numOctaves={1}
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#cid-n)" />
-        </svg>
       </div>
 
       {/* Navigation */}
@@ -1389,7 +1393,6 @@ export function CheckInCrowdHero({
         createPortal(
           <div
             data-modal-open="true"
-            data-lenis-prevent="true"
             className="fixed inset-0 z-[9000] flex items-center justify-center bg-cid-navy/75 backdrop-blur-sm p-4"
             role="dialog"
             aria-modal="true"
@@ -1397,7 +1400,7 @@ export function CheckInCrowdHero({
             onClick={() => setVideoOpen(false)}
           >
             <div
-              className="relative w-full max-w-[360px] aspect-[9/16] max-h-[85dvh] rounded-3xl overflow-hidden bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-white/15"
+              className="relative w-[min(360px,47.8dvh)] max-w-full aspect-[9/16] max-h-[85dvh] rounded-3xl overflow-hidden bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-white/15"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -1412,7 +1415,7 @@ export function CheckInCrowdHero({
               </button>
               <iframe
                 className="w-full h-full border-0"
-                src="https://www.youtube.com/embed/G4haA9vxdfw?autoplay=1&rel=0"
+                src="https://www.youtube.com/embed/G4haA9vxdfw?autoplay=1&playsinline=1&rel=0"
                 title="Check-InID Demo Video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -1423,6 +1426,6 @@ export function CheckInCrowdHero({
         )}
     </section>
   );
-}
+});
 
 export default CheckInCrowdHero;

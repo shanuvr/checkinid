@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 import { CheckInCrowdHero } from "./components/CheckInCrowdHero";
 import { HowItWorksSection } from "./components/HowItWorksSection";
 import { FeaturesSection } from "./components/FeaturesSection";
@@ -48,12 +46,13 @@ export function App() {
   const isLobby = currentFloor === "lobby";
   const isBusy = showPreloader || Boolean(liftRide) || modalOpen;
 
-  const lenisRef = useRef(null);
   const slideTimerRef = useRef(null);
   const snapRaf1Ref = useRef(null);
   const snapRaf2Ref = useRef(null);
   const liftRideRef = useRef(null);
   const lastScrolledDownAtRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+  const sectionTopsRef = useRef({ hiw: Infinity, features: Infinity, contact: Infinity });
   const stateRef = useRef({
     currentFloor: "lobby",
     isLobby: true,
@@ -61,6 +60,18 @@ export function App() {
     isBusy: true,
     snapMode: false,
   });
+
+  const measureSectionTops = useCallback(() => {
+    const topOf = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+    };
+    sectionTopsRef.current = {
+      hiw: topOf("how-it-works"),
+      features: topOf("features"),
+      contact: topOf("contact"),
+    };
+  }, []);
 
   const jumpToOffset = useCallback((floorId) => {
     let top = 0;
@@ -70,44 +81,23 @@ export function App() {
         top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
       }
     }
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(top, { immediate: true, force: true });
-    } else {
-      window.scrollTo(0, top);
-    }
+    window.scrollTo(0, top);
   }, []);
 
-  /* Initialize Lenis silky momentum scrolling synced directly with GSAP ticker */
+  /* Cache section offsets once and on resize/layout changes instead of reading
+     them on every scroll frame. */
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-
-    const lenis = new Lenis({
-      duration: 0.68,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      syncTouch: false,
-      wheelMultiplier: 1.0,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const onTick = (time) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(onTick);
-
-    // Respect initial scroll lock on Lobby
-    if (stateRef.current.isLobby || stateRef.current.isBusy) {
-      lenis.stop();
-    }
-
+    measureSectionTops();
+    const onResize = () => measureSectionTops();
+    window.addEventListener("resize", onResize, { passive: true });
+    const onLoad = () => measureSectionTops();
+    window.addEventListener("load", onLoad);
+    document.fonts?.ready?.then(measureSectionTops).catch(() => {});
     return () => {
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
-      lenisRef.current = null;
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("load", onLoad);
     };
-  }, []);
+  }, [measureSectionTops]);
 
   useEffect(() => {
     stateRef.current = { currentFloor, isLobby, isSliding, isBusy, snapMode };
@@ -126,18 +116,10 @@ export function App() {
     };
   }, []);
 
-  /* Declarative body scroll lock + Lenis pause/resume synced from React state */
+  /* Declarative body scroll lock synced from React state */
   useEffect(() => {
     const locked = isLobby || isSliding || isBusy;
     document.body.style.overflowY = locked ? "hidden" : "";
-    if (lenisRef.current) {
-      if (locked) {
-        lenisRef.current.stop();
-      } else {
-        lenisRef.current.resize();
-        lenisRef.current.start();
-      }
-    }
     return () => {
       document.body.style.overflowY = "";
     };
@@ -190,28 +172,34 @@ export function App() {
     [clearTimers, jumpToOffset]
   );
 
-  /* Track active floor from real DOM positions during vertical scrolling below Lobby */
+  /* Track active floor from cached offsets on a rAF-throttled scroll listener.
+     Uses directional thresholds (hysteresis) so the active floor never flickers
+     while scrolling across a section boundary. */
   useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY > 4) {
+    let raf = 0;
+
+    const updateFloor = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const prevY = lastScrollYRef.current;
+      const movingDown = y >= prevY;
+      lastScrollYRef.current = y;
+
+      if (y > 4) {
         lastScrolledDownAtRef.current = performance.now();
       }
 
       const s = stateRef.current;
       if (s.isBusy || s.isSliding || s.snapMode || s.isLobby) return;
 
-      const threshold = window.innerHeight * 0.45;
-      const cntTop =
-        document.getElementById("contact")?.getBoundingClientRect().top ?? Infinity;
-      const featTop =
-        document.getElementById("features")?.getBoundingClientRect().top ?? Infinity;
-      const hiwTop =
-        document.getElementById("how-it-works")?.getBoundingClientRect().top ?? Infinity;
+      const vh = window.innerHeight;
+      const line = y + vh * (movingDown ? 0.42 : 0.58);
+      const { hiw, features, contact } = sectionTopsRef.current;
 
       let next = "comparison";
-      if (cntTop <= threshold) next = "contact";
-      else if (featTop <= threshold) next = "features";
-      else if (hiwTop <= threshold) next = "how-it-works";
+      if (line >= contact) next = "contact";
+      else if (line >= features) next = "features";
+      else if (line >= hiw) next = "how-it-works";
 
       if (next !== s.currentFloor) {
         stateRef.current = { ...stateRef.current, currentFloor: next };
@@ -219,8 +207,15 @@ export function App() {
       }
     };
 
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateFloor);
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   /* Wheel, touch, and keyboard transitions between Lobby (L) and Before & After (01) */
@@ -243,7 +238,7 @@ export function App() {
         return;
       }
 
-      // Guard against Lenis/trackpad momentum bouncing straight back to Lobby at scrollY === 0
+      // Guard against trackpad momentum bouncing straight back to Lobby at scrollY === 0
       const settledAtTop =
         window.scrollY <= 2 && performance.now() - lastScrolledDownAtRef.current > 500;
       if (s.currentFloor === "comparison" && settledAtTop && e.deltaY < -18) {
@@ -379,6 +374,8 @@ export function App() {
       document.body.style.overflowY = "";
     }
     jumpToOffset(target);
+    lastScrollYRef.current = window.scrollY;
+    measureSectionTops();
 
     /* Wait two frames so the snapped transform paints before re-enabling transitions */
     snapRaf1Ref.current = requestAnimationFrame(() => {
@@ -391,7 +388,7 @@ export function App() {
         }
       });
     });
-  }, [jumpToOffset]);
+  }, [jumpToOffset, measureSectionTops]);
 
   const handleRideComplete = useCallback(() => {
     const target = liftRideRef.current?.target;
@@ -401,6 +398,10 @@ export function App() {
       requestAnimationFrame(() => ScrollTrigger.refresh());
     }
   }, []);
+
+  const handleHowItWorks = useCallback(() => rideToFloor("how-it-works"), [rideToFloor]);
+  const handleFeatures = useCallback(() => rideToFloor("features"), [rideToFloor]);
+  const handleContact = useCallback(() => rideToFloor("contact"), [rideToFloor]);
 
   const panelTransitionClass = snapMode
     ? "transition-none"
@@ -418,7 +419,7 @@ export function App() {
       {/* Top 100dvh Deck: Lobby (L) <-> Before & After (01) */}
       <div className="relative w-full h-viewport overflow-hidden">
         <div
-          className={`absolute inset-0 w-full h-full will-change-[transform,opacity] ${panelTransitionClass}`}
+          className={`absolute inset-0 w-full h-full ${panelTransitionClass}`}
           style={{
             transform: isLobby
               ? "translate3d(0, 0, 0) scale(1)"
@@ -432,14 +433,14 @@ export function App() {
           <CheckInCrowdHero
             startReveal={startReveal}
             isActive={isLobby}
-            onHowItWorks={() => rideToFloor("how-it-works")}
-            onFeatures={() => rideToFloor("features")}
-            onContact={() => rideToFloor("contact")}
+            onHowItWorks={handleHowItWorks}
+            onFeatures={handleFeatures}
+            onContact={handleContact}
             onModalChange={setModalOpen}
           />
         </div>
         <div
-          className={`absolute inset-0 w-full h-full will-change-[transform,opacity] ${panelTransitionClass}`}
+          className={`absolute inset-0 w-full h-full ${panelTransitionClass}`}
           style={{
             transform: isLobby
               ? "translate3d(100%, 0, 0)"
@@ -450,13 +451,7 @@ export function App() {
           }}
           aria-hidden={isLobby}
         >
-          <ComparisonSection
-            entered={!isLobby}
-            loopsActive={
-              !isLobby &&
-              (currentFloor === "comparison" || currentFloor === "how-it-works")
-            }
-          />
+          <ComparisonSection entered={!isLobby} />
         </div>
       </div>
 

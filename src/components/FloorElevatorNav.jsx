@@ -84,14 +84,14 @@ export function FloorElevatorNav({ activeFloor = "lobby", onSelectFloor, visible
       {/* Mobile: Sleek top-right hamburger button + expandable elevator floor menu */}
       <div
         ref={mobileRef}
-        className="md:hidden fixed right-3 top-[calc(60px+env(safe-area-inset-top,0px))] z-50 flex flex-col items-end"
+        className="md:hidden fixed right-3 top-[calc(60px+env(safe-area-inset-top,0px))] z-50 flex flex-col items-end pointer-events-none"
       >
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
           aria-label="Open floor menu"
-          className={`w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border cursor-pointer transition-all duration-200 outline-none shadow-[0_10px_24px_-12px_rgba(4,28,44,.32),inset_0_1px_0_rgba(255,255,255,.88)] ${
+          className={`pointer-events-auto w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border cursor-pointer transition-all duration-200 outline-none shadow-[0_10px_24px_-12px_rgba(4,28,44,.32),inset_0_1px_0_rgba(255,255,255,.88)] ${
             menuOpen
               ? "bg-cid-navy border-cid-navy text-[#6ee7b7]"
               : "bg-white/85 border-cid-navy/12 text-cid-navy"
@@ -119,7 +119,9 @@ export function FloorElevatorNav({ activeFloor = "lobby", onSelectFloor, visible
         {/* Expandable frosted-glass elevator floor menu */}
         <nav
           aria-label="Floor navigation"
-          className={`mt-2 w-48 p-2 rounded-2xl bg-white/92 backdrop-blur-2xl border border-cid-navy/10 shadow-[0_24px_52px_-20px_rgba(4,28,44,.38),inset_0_1px_0_rgba(255,255,255,.9)] origin-top-right transition-all duration-200 ${
+          aria-hidden={!menuOpen}
+          inert={!menuOpen}
+          className={`absolute right-0 top-full mt-2 w-48 p-2 rounded-2xl bg-white/92 backdrop-blur-2xl border border-cid-navy/10 shadow-[0_24px_52px_-20px_rgba(4,28,44,.38),inset_0_1px_0_rgba(255,255,255,.9)] origin-top-right transition-all duration-200 ${
             menuOpen
               ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
               : "opacity-0 scale-95 -translate-y-1.5 pointer-events-none"

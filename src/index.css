@@ -46,11 +46,6 @@
   }
 }
 
-/* Ensure embedded video iframe inside portal modal always stays interactive under Lenis */
-html.lenis.lenis-smooth [data-modal-open="true"] iframe {
-  pointer-events: auto;
-}
-
 /* Progressive dynamic viewport height (adapts automatically to top/bottom mobile browser bars) */
 .h-viewport {
   height: 100vh;
@@ -80,6 +75,12 @@ html.lenis.lenis-smooth [data-modal-open="true"] iframe {
 .cid-blob-2 { animation: cid-d2 28s ease-in-out infinite alternate; }
 .cid-blob-3 { animation: cid-d3 26s ease-in-out infinite alternate; }
 .cid-blob-4 { animation: cid-d2 20s ease-in-out infinite alternate-reverse; }
+.cid-hero[data-active="false"] .cid-blob-1,
+.cid-hero[data-active="false"] .cid-blob-2,
+.cid-hero[data-active="false"] .cid-blob-3,
+.cid-hero[data-active="false"] .cid-blob-4 {
+  animation-play-state: paused;
+}
 .cid-caret { animation: cid-blink 1s steps(1) infinite; }
 .cid-progress-fill { animation: cid-hiw-fill 2s linear forwards; }
 .cid-progress-fill.paused { animation-play-state: paused; }

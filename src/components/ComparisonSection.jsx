@@ -5,7 +5,7 @@
      behind a slow paper register desk — barely moving, fidgeting impatiently.
    - Right stage (With Check-InID): travelers scan fast, pop a green checkmark,
      and breeze straight through to their room continuously. */
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { GuestCharacter } from "./ReceptionCharacters";
 
@@ -24,7 +24,7 @@ const FAST_FLOW = [
   { id: "f4", idx: 5 },
 ];
 
-export function ComparisonSection({ entered = true, loopsActive = true }) {
+export const ComparisonSection = memo(function ComparisonSection({ entered = true }) {
   const sectionRef = useRef(null);
   const fastGuestsRef = useRef([]);
   const fastBadgesRef = useRef([]);
@@ -77,51 +77,61 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
 
   useEffect(() => {
     const root = sectionRef.current;
-    if (!root || !loopsActive) return undefined;
+    if (!root) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const anims = [];
 
     const ctx = gsap.context(() => {
       /* 1. LEFT STAGE (Slow paper queue): gentle impatient fidgeting & slow sigh bob */
       slowGuestsRef.current.forEach((el, i) => {
         if (!el) return;
-        gsap.to(el, {
-          y: i === 4 ? -3 : -1.8,
-          rotation: i % 2 === 0 ? 1.4 : -1.4,
-          duration: 0.55 + (i % 3) * 0.22,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: i * 0.16,
-        });
+        anims.push(
+          gsap.to(el, {
+            y: i === 4 ? -3 : -1.8,
+            rotation: i % 2 === 0 ? 1.4 : -1.4,
+            duration: 0.55 + (i % 3) * 0.22,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: i * 0.16,
+          })
+        );
       });
 
       // Slow paper desk stamp/stack pulse
-      gsap.to(".slow-paper", {
-        y: -2.5,
-        rotation: 2,
-        duration: 0.7,
-        repeat: -1,
-        yoyo: true,
-        ease: "power1.inOut",
-      });
+      anims.push(
+        gsap.to(".slow-paper", {
+          y: -2.5,
+          rotation: 2,
+          duration: 0.7,
+          repeat: -1,
+          yoyo: true,
+          ease: "power1.inOut",
+        })
+      );
 
       // Tiny impatient clock hand slowly ticking
-      gsap.to(".slow-hand", {
-        rotation: 360,
-        svgOrigin: "12 12",
-        duration: 6,
-        repeat: -1,
-        ease: "none",
-      });
+      anims.push(
+        gsap.to(".slow-hand", {
+          rotation: 360,
+          svgOrigin: "12 12",
+          duration: 6,
+          repeat: -1,
+          ease: "none",
+        })
+      );
 
       // Subtle floating "Still waiting..." bubble drift
-      gsap.to(".slow-bubble", {
-        y: -3,
-        duration: 1.4,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
+      anims.push(
+        gsap.to(".slow-bubble", {
+          y: -3,
+          duration: 1.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        })
+      );
 
       /* 2. RIGHT STAGE (Calm Check-InID flow): unhurried arrival -> ✓ -> room! */
       const LOOP_DUR = 9.2;
@@ -130,17 +140,20 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
       fastGuestsRef.current.forEach((el, i) => {
         if (!el) return;
         const badge = fastBadgesRef.current[i];
+        const laneW = () => el.parentElement?.clientWidth || root.clientWidth || 600;
+        const centerOffset = () => el.offsetWidth / 2;
+        const xAt = (ratio) => () => ratio * laneW() - centerOffset();
 
         const tl = gsap.timeline({
           repeat: -1,
           repeatDelay: 0,
         });
 
-        // Walk in from left smoothly & calmly
+        // Walk in from left smoothly & calmly (transform-only, no layout per frame)
         tl.fromTo(
           el,
-          { left: "-16%", opacity: 0, y: 0 },
-          { left: "34%", opacity: 1, duration: 2.4, ease: "power1.out" }
+          { x: xAt(-0.16), opacity: 0, y: 0 },
+          { x: xAt(0.34), opacity: 1, duration: 2.4, ease: "power1.out" }
         );
 
         // Quick QR check-in pause + gentle hop + emerald checkmark pop!
@@ -160,7 +173,7 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
 
         // Stroll calmly right past QR standee toward their room!
         tl.to(el, {
-          left: "108%",
+          x: xAt(1.08),
           opacity: 0.15,
           duration: 3.1,
           ease: "power1.in",
@@ -172,20 +185,43 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
 
         // Offset each traveler evenly so there's always a gentle, steady stream
         tl.progress((i * STAGGER) / LOOP_DUR);
+        anims.push(tl);
       });
 
       // Soft pulsing glow on the Check-InID QR scanner hub
-      gsap.to(".fast-qr-ring", {
-        scale: 1.45,
-        opacity: 0,
-        duration: 1.5,
-        repeat: -1,
-        ease: "power2.out",
-      });
+      anims.push(
+        gsap.to(".fast-qr-ring", {
+          scale: 1.45,
+          opacity: 0,
+          duration: 1.5,
+          repeat: -1,
+          ease: "power2.out",
+        })
+      );
     }, root);
 
-    return () => ctx.revert();
-  }, [loopsActive]);
+    // Pause every looping animation until Floor 01 is actually on screen.
+    anims.forEach((a) => a.pause());
+
+    let observer;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = Boolean(entries[0]?.isIntersecting);
+          anims.forEach((a) => (visible ? a.resume() : a.pause()));
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(root);
+    } else {
+      anims.forEach((a) => a.resume());
+    }
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
+  }, []);
 
   return (
     <section
@@ -352,7 +388,7 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
                                                             ref={(el) => {
                                                               fastGuestsRef.current[i] = el;
                                                             }}
-                                                            className="absolute bottom-[11px] sm:bottom-[20px] w-[44px] sm:w-[78px] lg:w-[86px] aspect-[110/156] -translate-x-1/2 z-[5]"
+                                                            className="absolute left-0 bottom-[11px] sm:bottom-[20px] w-[44px] sm:w-[78px] lg:w-[86px] aspect-[110/156] z-[5] will-change-transform"
                                                             aria-hidden="true"
                                                           >
                                                             <span
@@ -375,11 +411,11 @@ export function ComparisonSection({ entered = true, loopsActive = true }) {
                                                               <span className="text-[#a7f3d0]/80">(where permitted).</span>
                                                             </p>
                                                           </div>
-                                                      </div>
-                                                    </div>
                                                   </div>
-                                                </section>
-                                                );
-}
+                                                  </div>
+                                                </div>
+                                              </section>
+                                              );
+});
 
-                                                export default ComparisonSection;
+export default ComparisonSection;

@@ -2,7 +2,7 @@
    Pure Tailwind CSS v4 + GSAP.
    Spacious two-column layout with crisp, compact inputs and Check-InID's
    oceanic navy (#041c2c) & emerald (#059669 / #10b981) palette. */
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CheckInIdMark } from "./CheckInIdLogo";
@@ -56,7 +56,7 @@ const TOGGLE_ACTIVE_STYLE = {
   boxShadow: "0 2px 8px -2px rgba(4, 28, 44, 0.14)",
 };
 
-export function ContactSection() {
+export const ContactSection = memo(function ContactSection() {
   const sectionRef = useRef(null);
   const bodyRef = useRef(null);
   const laneRef = useRef(null);
@@ -96,6 +96,8 @@ export function ContactSection() {
     if (!lane) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
+    const anims = [];
+
     const ctx = gsap.context(() => {
       const getW = () => lane.offsetWidth || 960;
 
@@ -106,14 +108,16 @@ export function ContactSection() {
 
         // Gentle walking bob
         if (inner) {
-          gsap.to(inner, {
-            y: -3.5,
-            rotation: i % 2 === 0 ? 1.5 : -1.5,
-            duration: 0.34 + (i % 3) * 0.06,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          });
+          anims.push(
+            gsap.to(inner, {
+              y: -3.5,
+              rotation: i % 2 === 0 ? 1.5 : -1.5,
+              duration: 0.34 + (i % 3) * 0.06,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            })
+          );
         }
 
         const tl = gsap.timeline({ repeat: -1 });
@@ -156,10 +160,30 @@ export function ContactSection() {
         if (w.delay < 0) {
           tl.progress((Math.abs(w.delay) % w.dur) / w.dur);
         }
+        anims.push(tl);
       });
     }, lane);
 
-    return () => ctx.revert();
+    // Keep the 20 walker loops paused until the Contact floor is actually near view.
+    anims.forEach((a) => a.pause());
+    let observer;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = Boolean(entries[0]?.isIntersecting);
+          anims.forEach((a) => (visible ? a.resume() : a.pause()));
+        },
+        { rootMargin: "120px 0px", threshold: 0.01 }
+      );
+      observer.observe(lane);
+    } else {
+      anims.forEach((a) => a.resume());
+    }
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
@@ -487,6 +511,6 @@ export function ContactSection() {
       </footer>
     </section>
   );
-}
+});
 
 export default ContactSection;

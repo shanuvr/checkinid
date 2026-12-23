@@ -2,9 +2,10 @@
    Pure Tailwind CSS v4 + GSAP.
    Airy editorial spotlight + floating 9:19 phone with step-specific context chips
    + sleek horizontal connected 6-step timeline rail (100% clickable & auto-playing). */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useInView } from "../hooks/useInView";
 import { CheckInIdMark } from "./CheckInIdLogo";
 import { FeaturesConciergeSVG } from "./ReceptionCharacters";
 
@@ -282,10 +283,11 @@ function PhonePreview({ step }) {
   }
 }
 
-export function HowItWorksSection() {
+export const HowItWorksSection = memo(function HowItWorksSection() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const rootRef = useRef(null);
+  const inView = useInView(rootRef, "0px", 0.01);
   const screenRef = useRef(null);
   const copyRef = useRef(null);
   const chipsRef = useRef([]);
@@ -415,22 +417,28 @@ export function HowItWorksSection() {
     if (!root) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
-    const ctx = gsap.context(() => {
-      gsap.to(".hiw-orbit", {
-        rotation: 360,
-        duration: 38,
-        repeat: -1,
-        ease: "none",
-      });
+    const ambient = [];
 
-      gsap.to(".hiw-chip-bob", {
-        y: -7,
-        duration: 2.6,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        stagger: 0.45,
-      });
+    const ctx = gsap.context(() => {
+      ambient.push(
+        gsap.to(".hiw-orbit", {
+          rotation: 360,
+          duration: 38,
+          repeat: -1,
+          ease: "none",
+        })
+      );
+
+      ambient.push(
+        gsap.to(".hiw-chip-bob", {
+          y: -7,
+          duration: 2.6,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          stagger: 0.45,
+        })
+      );
 
       const tl = gsap.timeline({
         defaults: { ease: "power2.out" },
@@ -493,7 +501,25 @@ export function HowItWorksSection() {
       );
     }, root);
 
-    return () => ctx.revert();
+    ambient.forEach((a) => a.pause());
+    let observer;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = Boolean(entries[0]?.isIntersecting);
+          ambient.forEach((a) => (visible ? a.resume() : a.pause()));
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(root);
+    } else {
+      ambient.forEach((a) => a.resume());
+    }
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   // Crisp transition on active step change
@@ -554,9 +580,9 @@ export function HowItWorksSection() {
     };
   }, []);
 
-  // Smooth auto-cycle every 2.6s (pauses on hover)
+  // Smooth auto-cycle every 2.6s (pauses on hover and while offscreen)
   useEffect(() => {
-    if (paused) return undefined;
+    if (paused || !inView) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const timer = window.setTimeout(() => {
@@ -564,7 +590,7 @@ export function HowItWorksSection() {
     }, 2600);
 
     return () => window.clearTimeout(timer);
-  }, [active, paused]);
+  }, [active, paused, inView]);
 
   const step = STEPS[active];
   const progressPct = (active / (STEPS.length - 1)) * 100;
@@ -832,6 +858,6 @@ export function HowItWorksSection() {
       </div>
     </section>
   );
-}
+});
 
 export default HowItWorksSection;

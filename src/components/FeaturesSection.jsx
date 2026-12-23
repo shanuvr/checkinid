@@ -1,601 +1,744 @@
-/* Floor 03 — Calm, editorial 100svh Features Showcase for Check-InID.
-   Pure Tailwind CSS + GSAP ScrollTrigger.
-   Replaces cluttered bento card soup with 4 clean editorial tabs and ONE spacious
-   interactive showcase that fits cleanly inside 100svh on both desktop & mobile. */
-import { useCallback, useEffect, useRef, useState } from "react";
+/* Floor 03 — Plain-language Features guide for Check-InID.
+   Explains the whole guest journey in simple words: what happens, what it means
+   for guests, and what it means for the hotel. Each chapter is readable on scroll. */
+import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FeaturesConciergeSVG } from "./ReceptionCharacters";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TABS = [
+const STEPS = [
+  {
+    id: "scan",
+    num: "01",
+    label: "Start check-in",
+    title: "Guests check in from their own phone.",
+    desc: "A guest scans a QR code at your hotel and a check-in page opens in their browser. There is no app to download and no form at the desk.",
+    guest: "Scan the code, enter a phone number, and begin check-in right away.",
+    staff: "Every new arrival appears on your front-desk screen as they start.",
+  },
   {
     id: "memory",
-    label: "Guest Memory",
-    short: "Memory",
-    kicker: "Biggest Differentiator",
-    title: "It remembers your returning guests.",
-    desc: "A guest registers once and their profile (plus family members) stays saved securely. Next visit, they verify one OTP, confirm, and skip starting from zero — where permitted by local verification rules.",
-    points: [
-      "Repeat guests skip repetitive paper forms",
-      "Family & group details recalled together",
-      "Honest compliance with local verification rules",
-    ],
+    num: "02",
+    label: "Returning guests",
+    title: "Returning guests don’t start from zero.",
+    desc: "Check-InID saves a guest’s details and family members after their first stay. When they come back, they confirm with one code instead of filling everything in again.",
+    guest: "A returning guest confirms one code and is ready to go to the room.",
+    staff: "Saved names, IDs, and family details are already waiting for your check.",
   },
   {
-    id: "whitelabel",
-    label: "White-Label",
-    short: "Brand",
-    kicker: "100% Your Brand",
-    title: "Your hotel name. Front and center.",
-    desc: "Every guest touchpoint — QR check-in, OTP screen, Stay Portal, and direct UPI payments — runs completely under your property’s own brand identity.",
-    points: [
-      "Your hotel logo, name, and colors",
-      "Your own UPI payment details directly",
-      "Zero third-party branding on guest screens",
-    ],
+    id: "brand",
+    num: "03",
+    label: "Your hotel, your brand",
+    title: "Your hotel stays your hotel.",
+    desc: "Guests see your hotel’s name, logo, and colours at every step. Payments go directly to your hotel’s account — not to a third party.",
+    guest: "A check-in page that looks and feels like your hotel.",
+    staff: "No other company’s name on guest screens and no payment detours.",
   },
   {
-    id: "frontdesk",
-    label: "Front Desk",
-    short: "Desk",
-    kicker: "Calm Operations",
-    title: "Approve arrivals in one click.",
-    desc: "No more typing ID details or handling photocopies. Guests submit via QR, WhatsApp, or SMS inside your property geofence, and staff verify everything in one live view.",
-    points: [
-      "Aadhaar, passport, or DL + live selfie match",
-      "Optional 500 m geofence radius at property",
-      "Unified live dashboard with 1-click room assign",
-    ],
+    id: "approve",
+    num: "04",
+    label: "Front desk approval",
+    title: "Your team approves every arrival in one click.",
+    desc: "Before reaching the desk, the guest adds an ID (Aadhaar, passport, or driving licence) and takes a quick selfie. Your staff check the match and give a room from one screen.",
+    guest: "Less waiting at reception — the room is ready when they arrive.",
+    staff: "See the ID, the selfie match, and assign a room with one click.",
   },
   {
     id: "checkout",
-    label: "Stay & Checkout",
-    short: "Stay",
-    kicker: "End-to-End Flow",
-    title: "Stay Portal to 1-tap checkout.",
-    desc: "Give guests their room number, Wi-Fi details, digital invoice, and UPI payment options on their phone — then wrap up smoothly with self-checkout and review prompts.",
-    points: [
-      "UPI payments: Google Pay, PhonePe, Paytm",
-      "Guided checkout room condition video",
-      "Instant Google review prompt at checkout",
-    ],
+    num: "05",
+    label: "Stay and checkout",
+    title: "Room info, payment, and checkout — all on the phone.",
+    desc: "After check-in, the guest sees their room number and Wi-Fi details on the same page. Their bill and online payment options are there too, and they can check out without standing in a queue.",
+    guest: "Wi-Fi, bill, payment, and checkout in one simple place.",
+    staff: "Fewer desk queues and a Google review request sent after checkout.",
   },
 ];
 
 const BRANDS = [
-  { id: "yours", name: "Your Hotel", initials: "YH", tagline: "Signature Hospitality", accent: "#059669", soft: "#e6f7f2", upi: "yourhotel@upi" },
-  { id: "joys", name: "JOYS Stay", initials: "JS", tagline: "Comfort Stay Always", accent: "#0d9488", soft: "#ccfbf1", upi: "joysstay@upi" },
-  { id: "coastal", name: "Coastal Stay", initials: "CS", tagline: "Boutique Beachfront", accent: "#041c2c", soft: "#e6f0f5", upi: "coastal@upi" },
+  {
+    id: "yours",
+    name: "Your Hotel",
+    initials: "YH",
+    tagline: "Signature Hospitality",
+    accent: "#059669",
+    soft: "#e6f7f2",
+  },
+  {
+    id: "joys",
+    name: "JOYS Stay",
+    initials: "JS",
+    tagline: "Comfort Stay Always",
+    accent: "#0d9488",
+    soft: "#e3f7f4",
+  },
+  {
+    id: "coastal",
+    name: "Coastal Stay",
+    initials: "CS",
+    tagline: "Boutique Beachfront",
+    accent: "#0f4c5c",
+    soft: "#e9f3f6",
+  },
 ];
 
-function ShowcasePanel({ tabId, visitMode, setVisitMode, brandIdx, setBrandIdx }) {
-  const brand = BRANDS[brandIdx];
+const FIRST_STEPS = [
+  ["1", "Enter phone number", "We send a one-time code"],
+  ["2", "Add ID and a quick selfie", "Saved safely for next time"],
+  ["3", "Room 304 is ready", "Room and Wi-Fi shown on phone"],
+];
 
-  if (tabId === "memory") {
-    return (
-      <div className="w-full rounded-3xl p-6 sm:p-8 bg-cid-navy text-white shadow-[0_28px_64px_-28px_rgba(4,28,44,.55)] border border-white/10">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+const RETURN_STEPS = [
+  ["✓", "We recognise the guest", "Name and family details are saved"],
+  ["1", "Confirm with one code", "No forms to fill again"],
+  ["3", "Room 304 is ready", "Go straight to the room"],
+];
+
+function StartCheckInVisual() {
+  return (
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+      <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
+        On the guest’s phone
+      </span>
+
+      <div className="mt-3.5 rounded-2xl bg-cid-bg border border-cid-navy/8 p-3.5 sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-2xl bg-cid-navy text-[#6ee7b7] grid place-items-center text-[13px] font-bold shrink-0">
+            QR
+          </span>
           <div>
-            <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#6ee7b7]">
-              Guest Profile
+            <b className="block text-[15px] text-cid-navy">Hotel check-in</b>
+            <span className="block text-[12.5px] text-cid-muted">
+              Opens in the browser · No app
             </span>
-            <p className="mt-1 text-[17px] sm:text-[19px] font-semibold text-white">
-              Mehta Family · 3 Guests
-            </p>
-          </div>
-          <div className="inline-flex p-1 rounded-full bg-white/10 border border-white/12">
-            <button
-              type="button"
-              onClick={() => setVisitMode("first")}
-              className={`px-3 py-1 rounded-full text-[11.5px] font-medium cursor-pointer transition-colors ${
-                visitMode === "first" ? "bg-white text-cid-navy" : "text-white/70 hover:text-white"
-              }`}
-            >
-              1st Visit
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisitMode("return")}
-              className={`px-3 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${
-                visitMode === "return"
-                  ? "bg-cid-emerald-bright text-cid-navy"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              Return Visit
-            </button>
           </div>
         </div>
 
-        <div className="mt-6 space-y-2.5">
-          {visitMode === "first" ? (
-            <>
-              {[
-                ["01", "Mobile OTP Verification", "New guest verified"],
-                ["02", "ID Proof + Live Selfie", "Saved securely"],
-                ["03", "Add Family Members", "All 3 profiles stored"],
-              ].map(([n, t, s]) => (
-                <div key={n} className="flex items-center justify-between px-4 py-3 rounded-2xl bg-white/7 border border-white/10">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-[11px] text-[#6ee7b7]">{n}</span>
-                    <span className="text-[13.5px] font-medium">{t}</span>
-                  </div>
-                  <span className="text-[11px] text-white/60">{s}</span>
-                </div>
-              ))}
-            </>
-          ) : (
-            <>
-              {[
-                ["✓", "Profile Recognised", "3 members ready"],
-                ["01", "Verify One OTP", "Confirm details"],
-                ["→", "Straight to Room", "Where permitted"],
-              ].map(([n, t, s]) => (
-                <div key={t} className="flex items-center justify-between px-4 py-3 rounded-2xl bg-cid-emerald-bright/14 border border-cid-emerald-bright/35">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-[12px] text-[#6ee7b7] font-bold">{n}</span>
-                    <span className="text-[13.5px] font-semibold">{t}</span>
-                  </div>
-                  <span className="text-[11px] text-[#a7f3d0]">{s}</span>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (tabId === "whitelabel") {
-    return (
-      <div className="w-full rounded-3xl p-6 sm:p-8 bg-white border border-cid-navy/8 shadow-[0_28px_64px_-32px_rgba(4,28,44,.24)]">
-        <div className="flex items-center justify-between gap-2 mb-5">
-          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-cid-muted">
-            Live Brand Preview
-          </span>
-          <div className="flex gap-1.5">
-            {BRANDS.map((b, i) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => setBrandIdx(i)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-all ${
-                  i === brandIdx
-                    ? "bg-cid-navy border-cid-navy text-white"
-                    : "bg-cid-bg border-cid-navy/12 text-cid-muted hover:border-cid-emerald/40"
-                }`}
-              >
-                {b.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div
-          className="rounded-2xl p-5 sm:p-6 border border-cid-navy/8 transition-colors duration-300"
-          style={{ background: brand.soft }}
-        >
-          <div className="flex items-center gap-3.5">
-            <span
-              className="w-12 h-12 rounded-2xl text-white font-bold text-[15px] grid place-items-center transition-colors duration-300 shrink-0"
-              style={{ background: brand.accent }}
-            >
-              {brand.initials}
-            </span>
-            <div>
-              <b className="block text-[18px] text-cid-navy leading-tight">{brand.name}</b>
-              <small className="block text-[12.5px] text-cid-muted mt-0.5">{brand.tagline}</small>
-            </div>
-          </div>
-
-          <div className="mt-5 pt-4 border-t border-cid-navy/10 grid grid-cols-2 gap-3 text-[12px]">
-            <div>
-              <span className="block text-cid-muted text-[10.5px] uppercase tracking-wider">Check-In</span>
-              <b className="block text-cid-navy mt-0.5">Contactless Web</b>
-            </div>
-            <div>
-              <span className="block text-cid-muted text-[10.5px] uppercase tracking-wider">Direct UPI</span>
-              <code className="block font-mono text-cid-navy mt-0.5">{brand.upi}</code>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (tabId === "frontdesk") {
-    return (
-      <div className="w-full rounded-3xl p-6 sm:p-8 bg-white border border-cid-navy/8 shadow-[0_28px_64px_-32px_rgba(4,28,44,.24)]">
-        <div className="flex items-center justify-between gap-2 pb-4 border-b border-cid-navy/8">
-          <span className="text-[14px] font-bold text-cid-navy">Unified Front-Desk View</span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cid-mint text-cid-emerald-dark text-[10.5px] font-semibold">
-            ● Within 500 m
-          </span>
-        </div>
-
-        <div className="mt-4 space-y-2.5">
+        <ol className="mt-3.5 space-y-2 p-0 list-none">
           {[
-            { name: "Mehta Family (3)", meta: "Aadhaar + Selfie Verified", action: "Approve · 304", active: true },
-            { name: "Rohan Nair", meta: "Passport · WhatsApp Link", action: "Approved ✓", active: false },
-            { name: "Priya Kapoor", meta: "Driving Licence · OTP Done", action: "Review", active: false },
-          ].map((g) => (
+            ["1", "Scan the QR code", "At the reception desk or in your room"],
+            ["2", "Enter phone number", "A one-time code confirms it is you"],
+            ["3", "Your room is ready", "Room number and Wi-Fi appear here"],
+          ].map(([n, title, sub]) => (
+            <li
+              key={n}
+              className="flex items-start gap-2.5 rounded-2xl bg-white border border-cid-navy/8 px-3 py-2.5 sm:px-4 sm:py-3"
+            >
+              <span className="w-6 h-6 rounded-full bg-cid-mint text-cid-emerald-dark grid place-items-center text-[11px] font-bold shrink-0 mt-0.5">
+                {n}
+              </span>
+              <div>
+                <b className="block text-[13px] sm:text-[14px] text-cid-navy leading-snug">
+                  {title}
+                </b>
+                <span className="block mt-0.5 text-[11.5px] text-cid-muted">{sub}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p className="mt-3 text-[11.5px] leading-relaxed text-cid-muted hidden sm:block">
+        Works on any smartphone browser. Nothing to install.
+      </p>
+    </div>
+  );
+}
+
+function GuestMemoryVisual() {
+  const [mode, setMode] = useState("return");
+  const steps = mode === "return" ? RETURN_STEPS : FIRST_STEPS;
+
+  return (
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
+          Guest profile
+        </span>
+        <div
+          className="inline-flex self-start p-1 rounded-full bg-[#edf5f2] border border-cid-navy/6"
+          role="group"
+          aria-label="Type of stay"
+        >
+          <button
+            type="button"
+            aria-pressed={mode === "first"}
+            onClick={() => setMode("first")}
+            className={`h-8 px-3.5 rounded-full text-[12px] font-medium cursor-pointer transition-colors ${
+              mode === "first"
+                ? "bg-white text-cid-navy shadow-[0_2px_8px_-2px_rgba(4,28,44,.18)]"
+                : "text-cid-muted hover:text-cid-navy"
+            }`}
+          >
+            First stay
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "return"}
+            onClick={() => setMode("return")}
+            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+              mode === "return"
+                ? "bg-cid-emerald text-white shadow-[0_2px_8px_-2px_rgba(4,28,44,.22)]"
+                : "text-cid-muted hover:text-cid-navy"
+            }`}
+          >
+            Coming back
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3.5 flex items-center gap-3">
+        <div className="flex -space-x-2.5" aria-hidden="true">
+          {[
+            ["AM", "#059669"],
+            ["SM", "#0d9488"],
+            ["KM", "#041c2c"],
+          ].map(([initials, bg]) => (
+            <span
+              key={initials}
+              className="w-9 h-9 rounded-full grid place-items-center text-[11px] font-bold text-white ring-2 ring-white"
+              style={{ background: bg }}
+            >
+              {initials}
+            </span>
+          ))}
+        </div>
+        <div>
+          <b className="block text-[16px] sm:text-[18px] leading-tight text-cid-navy">
+            Mehta Family
+          </b>
+          <span className="block mt-0.5 text-[12.5px] text-cid-muted">
+            3 guests · Last stay Room 304
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {["Phone saved", "3 family members", "Last room 304"].map((chip) => (
+          <span
+            key={chip}
+            className="px-2.5 py-1 rounded-full bg-cid-mint border border-cid-emerald/15 text-[11px] font-medium text-cid-emerald-dark"
+          >
+            {chip}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-2.5 space-y-1.5">
+        {steps.map(([mark, title, meta]) => {
+          const isReturn = mode === "return";
+          return (
             <div
-              key={g.name}
-              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border ${
-                g.active
-                  ? "bg-cid-bg border-cid-emerald/30"
-                  : "bg-white border-cid-navy/8"
+              key={title}
+              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl border ${
+                isReturn
+                  ? "bg-[#f2fbf8] border-cid-emerald/25"
+                  : "bg-cid-bg border-cid-navy/8"
               }`}
             >
-              <div className="min-w-0">
-                <b className="block text-[13.5px] text-cid-navy truncate">{g.name}</b>
-                <small className="block text-[11.5px] text-cid-muted truncate">{g.meta}</small>
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-7 h-7 rounded-full grid place-items-center text-[11px] font-bold shrink-0 ${
+                    isReturn
+                      ? "bg-cid-emerald text-white"
+                      : "bg-cid-mint text-cid-emerald-dark"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {mark}
+                </span>
+                <span className="text-[13px] sm:text-[14px] font-semibold text-cid-navy leading-snug">
+                  {title}
+                </span>
               </div>
-              <span
-                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 ${
-                  g.active
-                    ? "bg-cid-emerald text-white"
-                    : "bg-cid-mint text-cid-emerald-dark"
-                }`}
-              >
-                {g.action}
+              <span className="hidden sm:block text-[11px] text-cid-muted text-right shrink-0">
+                {meta}
               </span>
             </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-3 text-[11.5px] leading-relaxed text-cid-muted hidden sm:block">
+        {mode === "return"
+          ? "Returning guests confirm one code instead of filling the whole form again."
+          : "The first stay sets everything up. Future stays become quick and simple."}
+      </p>
+    </div>
+  );
+}
+
+function BrandVisual() {
+  const [brandIdx, setBrandIdx] = useState(1);
+  const brand = BRANDS[brandIdx];
+
+  return (
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-muted">
+          What the guest sees
+        </span>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Try a hotel name">
+          {BRANDS.map((b, i) => (
+            <button
+              key={b.id}
+              type="button"
+              aria-pressed={i === brandIdx}
+              onClick={() => setBrandIdx(i)}
+              className={`h-8 px-3 rounded-full text-[11.5px] font-medium border cursor-pointer transition-colors ${
+                i === brandIdx
+                  ? "bg-cid-navy border-cid-navy text-white"
+                  : "bg-cid-bg border-cid-navy/12 text-cid-muted hover:border-cid-emerald/40 hover:text-cid-navy"
+              }`}
+            >
+              {b.name}
+            </button>
           ))}
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="w-full rounded-3xl p-6 sm:p-8 bg-white border border-cid-navy/8 shadow-[0_28px_64px_-32px_rgba(4,28,44,.24)]">
-      <div className="rounded-2xl p-5 bg-gradient-to-br from-cid-navy to-[#083344] text-white flex items-center justify-between gap-3">
-        <div>
-          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#6ee7b7]">
-            Stay Portal
+      <div
+        className="mt-3.5 rounded-2xl p-3.5 sm:p-5 border transition-colors duration-300"
+        style={{ background: brand.soft, borderColor: `${brand.accent}26` }}
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className="w-10 h-10 rounded-2xl grid place-items-center text-white text-[13px] font-bold shrink-0 transition-colors duration-300"
+            style={{ background: brand.accent }}
+          >
+            {brand.initials}
           </span>
-          <b className="block text-[26px] font-bold leading-tight mt-0.5">Room 304</b>
+          <div className="min-w-0">
+            <b className="block text-[16px] sm:text-[18px] leading-tight text-cid-navy truncate">
+              {brand.name}
+            </b>
+            <small className="block text-[12px] text-cid-muted mt-0.5 truncate">
+              {brand.tagline}
+            </small>
+          </div>
         </div>
-        <span className="px-3 py-1.5 rounded-full bg-cid-emerald-bright/20 border border-cid-emerald-bright/35 text-[#a7f3d0] text-[11px] font-semibold">
-          Wi-Fi &amp; Invoice Ready
-        </span>
-      </div>
 
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div className="px-4 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
-          <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
-            Instant UPI
+        <div className="mt-3.5 rounded-2xl bg-white/90 border border-cid-navy/6 p-3.5">
+          <span className="block font-mono text-[10px] tracking-[0.12em] uppercase text-cid-muted">
+            Online check-in
           </span>
-          <b className="block text-[12.5px] text-cid-navy mt-1">GPay · PhonePe · Paytm</b>
+          <b className="block mt-1 text-[14.5px] text-cid-navy">
+            Welcome to {brand.name}
+          </b>
+          <div
+            className="mt-3.5 inline-flex items-center justify-center h-9 px-4 rounded-full text-white text-[12.5px] font-semibold transition-colors duration-300"
+            style={{ background: brand.accent }}
+          >
+            Start check-in →
+          </div>
         </div>
-        <div className="px-4 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
-          <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
-            1-Tap Self-Checkout
-          </span>
-          <b className="block text-[12.5px] text-cid-navy mt-1">Video + Review Prompt</b>
+
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl bg-white/75 border border-cid-navy/6 px-3 py-2.5">
+            <span className="block font-mono text-[10px] tracking-[0.12em] uppercase text-cid-muted">
+              Pay online
+            </span>
+            <b className="block mt-0.5 text-[12px] sm:text-[13px] leading-snug text-cid-navy">
+              Money goes directly to {brand.name}
+            </b>
+          </div>
+          <div className="rounded-2xl bg-white/75 border border-cid-navy/6 px-3 py-2.5">
+            <span className="block font-mono text-[10px] tracking-[0.12em] uppercase text-cid-muted">
+              Payments accepted
+            </span>
+            <b className="block mt-0.5 text-[12px] sm:text-[13px] leading-snug text-cid-navy">
+              Google Pay · PhonePe · Paytm
+            </b>
+          </div>
         </div>
+
+        <p className="mt-3 text-center text-[11px] text-cid-muted hidden sm:block">
+          No other company name appears on the guest’s screen.
+        </p>
       </div>
     </div>
   );
 }
 
-export function FeaturesSection() {
+function ApprovalVisual() {
+  return (
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-cid-navy/8">
+        <span className="text-[14px] sm:text-[15px] font-bold text-cid-navy">
+          Today’s arrivals
+        </span>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cid-mint text-cid-emerald-dark text-[11px] font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-cid-emerald-bright" aria-hidden="true" />
+          Staff screen
+        </span>
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-cid-emerald/30 bg-[#f2fbf8] p-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <b className="block text-[14px] sm:text-[15px] text-cid-navy">
+              Mehta Family · 3 guests
+            </b>
+            <small className="block mt-0.5 text-[12px] text-cid-muted">
+              Waiting for approval
+            </small>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-white border border-cid-emerald/25 text-[11px] font-semibold text-cid-emerald-dark shrink-0">
+            Ready to check
+          </span>
+        </div>
+
+        <div className="mt-2.5 space-y-1.5">
+          {[
+            "Aadhaar ID received",
+            "Selfie matches the ID photo",
+            "Guest is within 500 m of the hotel",
+          ].map((line) => (
+            <div key={line} className="flex items-center gap-2 text-[12px] text-cid-navy">
+              <span className="w-[18px] h-[18px] rounded-full bg-cid-emerald text-white grid place-items-center text-[9px] font-bold shrink-0">
+                ✓
+              </span>
+              <span>{line}</span>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="mt-3 inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-cid-emerald text-white text-[12px] font-semibold cursor-pointer transition-colors hover:bg-cid-emerald-dark touch-manipulation"
+        >
+          Approve &amp; give Room 304
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div className="mt-2 space-y-2 hidden sm:block">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-cid-navy/8 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <b className="block text-[13px] sm:text-[13.5px] text-cid-navy truncate">
+              Rohan Nair
+            </b>
+            <small className="block text-[11.5px] text-cid-muted">
+              Passport · Room 208
+            </small>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-cid-mint text-cid-emerald-dark text-[11px] font-semibold shrink-0">
+            Approved
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-cid-navy/8 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <b className="block text-[13px] sm:text-[13.5px] text-cid-navy truncate">
+              Priya Kapoor
+            </b>
+            <small className="block text-[11.5px] text-cid-muted">
+              Driving licence · Filling details
+            </small>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#eef4f7] text-cid-ink text-[11px] font-semibold shrink-0">
+            In progress
+          </span>
+        </div>
+      </div>
+
+      <p className="mt-3 text-[11.5px] leading-relaxed text-cid-muted hidden sm:block">
+        One screen shows who has arrived, what they submitted, and which room is free.
+      </p>
+    </div>
+  );
+}
+
+function CheckoutVisual() {
+  return (
+    <div className="w-full rounded-[24px] sm:rounded-[28px] border border-cid-navy/8 bg-white p-4 sm:p-6 shadow-[0_30px_70px_-36px_rgba(4,28,44,.28)]">
+      <div className="rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-cid-navy to-[#083344] text-white flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#6ee7b7]">
+            Guest page
+          </span>
+          <b className="block text-[24px] sm:text-[28px] font-bold leading-tight mt-0.5">
+            Room 304
+          </b>
+          <span className="block mt-1 text-[12px] text-white/65">
+            Mehta Family · 3 guests
+          </span>
+        </div>
+        <span className="self-start sm:self-center px-3 py-1.5 rounded-full bg-cid-emerald-bright/20 border border-cid-emerald-bright/35 text-[#a7f3d0] text-[11.5px] font-semibold whitespace-nowrap">
+          Wi-Fi ready
+        </span>
+      </div>
+
+      <div className="mt-3 space-y-2">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
+          <div>
+            <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
+              Wi-Fi
+            </span>
+            <b className="block text-[13.5px] text-cid-navy mt-0.5">
+              Network and password shown here
+            </b>
+          </div>
+          <span className="text-[11.5px] font-semibold text-cid-emerald-dark shrink-0">
+            Ready
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-cid-bg border border-cid-navy/8">
+          <div>
+            <span className="block text-[10.5px] uppercase tracking-wider text-cid-muted font-semibold">
+              Your bill
+            </span>
+            <b className="block text-[13.5px] text-cid-navy mt-0.5">
+              Digital invoice ready to view
+            </b>
+          </div>
+          <span className="text-[11.5px] font-semibold text-cid-emerald-dark shrink-0">
+            View
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-3 px-3.5 py-3 rounded-2xl bg-cid-bg border border-cid-navy/8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[13px] font-semibold text-cid-navy">
+            Pay the hotel directly
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {["Google Pay", "PhonePe", "Paytm"].map((app) => (
+              <span
+                key={app}
+                className="px-2.5 py-1 rounded-full bg-white border border-cid-navy/10 text-[11px] font-medium text-cid-ink"
+              >
+                {app}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 px-3.5 py-3 rounded-2xl bg-cid-navy text-white flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <b className="block text-[13.5px] sm:text-[14.5px] leading-snug">
+            Check out from the phone
+          </b>
+          <span className="block mt-0.5 text-[11.5px] text-white/65">
+            Quick room video · Google review request
+          </span>
+        </div>
+        <span
+          className="shrink-0 inline-flex items-center justify-center h-9 px-4 rounded-full bg-cid-emerald-bright text-cid-navy text-[12px] font-bold"
+          aria-hidden="true"
+        >
+          Check out →
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FeatureVisual({ id }) {
+  if (id === "scan") return <StartCheckInVisual />;
+  if (id === "memory") return <GuestMemoryVisual />;
+  if (id === "brand") return <BrandVisual />;
+  if (id === "approve") return <ApprovalVisual />;
+  return <CheckoutVisual />;
+}
+
+export const FeaturesSection = memo(function FeaturesSection() {
   const sectionRef = useRef(null);
-  const panelRef = useRef(null);
-  const tabWrapRef = useRef(null);
-  const tabBtnsRef = useRef([]);
-  const staffRef = useRef(null);
-  const rippleRef = useRef(null);
-  const prevXRef = useRef(null);
 
-  const [tabIdx, setTabIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [visitMode, setVisitMode] = useState("return");
-  const [brandIdx, setBrandIdx] = useState(1);
-
-  const activeTab = TABS[tabIdx];
-
-  /* Move cute concierge character smoothly above the active tab & play tap animation */
-  const moveStaffToTab = useCallback((idx, playTap = true) => {
-    const wrap = tabWrapRef.current;
-    const btn = tabBtnsRef.current[idx];
-    const staff = staffRef.current;
-    const ripple = rippleRef.current;
-    if (!wrap || !btn || !staff) return;
-
-    const wRect = wrap.getBoundingClientRect();
-    const bRect = btn.getBoundingClientRect();
-    const targetX = bRect.left - wRect.left + bRect.width / 2 - staff.offsetWidth / 2;
-
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || prevXRef.current === null) {
-      gsap.set(staff, { x: targetX, rotation: 0, y: 0 });
-      if (ripple) gsap.set(ripple, { x: bRect.left - wRect.left + bRect.width / 2 });
-      prevXRef.current = targetX;
-      return;
-    }
-
-    const dir = targetX >= prevXRef.current ? 1 : -1;
-    prevXRef.current = targetX;
-    const arm = staff.querySelector("[data-staff-arm]");
-
-    const tl = gsap.timeline();
-    // Cute glide across the tab bar with slight forward lean
-    tl.to(staff, {
-      x: targetX,
-      rotation: dir * 6,
-      duration: 0.52,
-      ease: "power3.inOut",
-    });
-    tl.to(staff, {
-      rotation: 0,
-      duration: 0.22,
-      ease: "power2.out",
-    });
-
-    if (playTap) {
-      // Little joyful hop + tapping arm reaching down to click the tab
-      tl.to(staff, { y: -6, duration: 0.14, ease: "power2.out" }, "-=0.14");
-      if (arm) {
-        tl.to(
-          arm,
-          {
-            rotation: 30,
-            svgOrigin: "41 36.5",
-            duration: 0.14,
-            ease: "power2.out",
-          },
-          "<"
-        );
-        tl.to(arm, {
-          rotation: 0,
-          svgOrigin: "41 36.5",
-          duration: 0.22,
-          ease: "back.out(1.8)",
-        });
-      }
-      tl.to(staff, { y: 0, duration: 0.2, ease: "bounce.out" }, "-=0.18");
-
-      // Subtle emerald tap ripple right on the tab underline
-      if (ripple) {
-        gsap.set(ripple, {
-          x: bRect.left - wRect.left + bRect.width / 2,
-          scale: 0.3,
-          opacity: 0.9,
-        });
-        gsap.to(ripple, {
-          scale: 2.3,
-          opacity: 0,
-          duration: 0.55,
-          ease: "power2.out",
-        });
-      }
-    }
-  }, []);
-
-  // Lightweight GSAP editorial text-reveal on scroll
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return undefined;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.out" },
-        scrollTrigger: {
-          trigger: root,
-          start: "top 86%",
-          once: true,
-        },
-      });
+      const header = root.querySelector(".feat-header");
+      if (header) {
+        const tl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          scrollTrigger: { trigger: header, start: "top 86%", once: true },
+        });
 
-      tl.fromTo(
-        ".feat-rule",
-        { scaleX: 0 },
-        { scaleX: 1, duration: 0.42, transformOrigin: "center center", clearProps: "transform" },
-        0
-      );
-      tl.fromTo(
-        ".feat-eyebrow-txt",
-        { opacity: 0, y: 5 },
-        { opacity: 1, y: 0, duration: 0.36, clearProps: "opacity,transform" },
-        0.04
-      );
-      tl.fromTo(
-        ".feat-word",
-        { yPercent: 105, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "power3.out",
-          stagger: 0.055,
-          clearProps: "transform,opacity",
-        },
-        0.06
-      );
+        tl.fromTo(
+          ".feat-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.45,
+            transformOrigin: "center center",
+            clearProps: "transform",
+          },
+          0
+        );
+        tl.fromTo(
+          ".feat-eyebrow-txt",
+          { opacity: 0, y: 5 },
+          { opacity: 1, y: 0, duration: 0.38, clearProps: "opacity,transform" },
+          0.04
+        );
+        tl.fromTo(
+          ".feat-word",
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.58,
+            stagger: 0.05,
+            clearProps: "transform,opacity",
+          },
+          0.06
+        );
+        tl.fromTo(
+          ".feat-sub",
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, clearProps: "transform,opacity" },
+          0.2
+        );
+      }
+
+      const shift = window.matchMedia("(min-width: 1024px)").matches ? 56 : 26;
+
+      root.querySelectorAll(".feat-chapter").forEach((chapter) => {
+        const items = chapter.querySelectorAll(".feat-rise");
+        const tl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          scrollTrigger: {
+            trigger: chapter,
+            start: "top 80%",
+            once: true,
+          },
+        });
+
+        items.forEach((item, i) => {
+          const fromLeft = item.dataset.side === "left";
+          tl.fromTo(
+            item,
+            { x: fromLeft ? -shift : shift, y: 14, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.85,
+              clearProps: "transform,opacity",
+            },
+            i * 0.12
+          );
+        });
+      });
     }, root);
 
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo(el, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" });
-  }, [tabIdx]);
-
-  // Reposition concierge whenever active tab changes or container resizes
-  useEffect(() => {
-    moveStaffToTab(tabIdx, prevXRef.current !== null);
-  }, [tabIdx, moveStaffToTab]);
-
-  useEffect(() => {
-    const wrap = tabWrapRef.current;
-    if (!wrap) return undefined;
-    const onResize = () => moveStaffToTab(tabIdx, false);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(wrap);
-    wrap.addEventListener("scroll", onResize, { passive: true });
-    return () => {
-      ro.disconnect();
-      wrap.removeEventListener("scroll", onResize);
-    };
-  }, [tabIdx, moveStaffToTab]);
-
-  /* Auto-tap a RANDOM different tab every ~3.8s so the concierge feels lively & playful */
-  useEffect(() => {
-    if (paused) return undefined;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const t = window.setTimeout(() => {
-      setTabIdx((curr) => {
-        const choices = [0, 1, 2, 3].filter((i) => i !== curr);
-        return choices[Math.floor(Math.random() * choices.length)];
-      });
-    }, 3800);
-    return () => window.clearTimeout(t);
-  }, [tabIdx, paused]);
-
   return (
     <section
       id="features"
       ref={sectionRef}
-      className="relative w-full min-h-viewport flex flex-col justify-center bg-cid-bg text-cid-navy font-sans px-5 sm:px-8 pt-[calc(64px+env(safe-area-inset-top,0px))] sm:pt-24 md:pt-28 pb-[calc(28px+env(safe-area-inset-bottom,0px))] sm:pb-24 md:pb-28 overflow-hidden border-t border-cid-navy/6"
+      className="relative w-full bg-cid-bg text-cid-navy font-sans px-4 sm:px-8 py-10 sm:py-16 lg:py-20 border-t border-cid-navy/6 overflow-hidden"
       style={{
         background:
-          "radial-gradient(ellipse 55% 45% at 15% 15%, rgba(167,243,208,.22), transparent 70%), radial-gradient(ellipse 50% 45% at 88% 85%, rgba(94,234,212,.15), transparent 70%), #f8fffe",
+          "radial-gradient(ellipse 55% 30% at 12% 8%, rgba(167,243,208,.22), transparent 70%), radial-gradient(ellipse 50% 32% at 90% 92%, rgba(94,234,212,.15), transparent 70%), #f8fffe",
       }}
       aria-label="Check-InID Features"
     >
-      <div
-        className="max-w-[1160px] w-full mx-auto flex flex-col gap-3 sm:gap-5 lg:gap-6"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        {/* Clean Minimal Header */}
-        <div className="feat-reveal text-center">
+      <div className="max-w-[1160px] w-full mx-auto">
+        <header className="feat-header text-center max-w-[720px] mx-auto">
           <div className="inline-flex items-center justify-center gap-3 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-cid-navy">
             <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
             <span className="feat-eyebrow-txt">03 · Features</span>
             <span className="feat-rule w-6 sm:w-9 h-[2px] rounded bg-cid-emerald-bright" aria-hidden="true" />
           </div>
-          <h2 className="mt-1.5 sm:mt-2 font-serif text-[clamp(26px,min(4.6vw,6.4vh),50px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
+          <h2 className="mt-2.5 font-serif text-[clamp(26px,min(4.2vw,5.4vh),46px)] leading-[1.04] tracking-[-0.032em] font-semibold text-cid-navy">
             <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
-              <span className="feat-word inline-block">Built</span>{" "}
-              <span className="feat-word inline-block">for</span>
+              <span className="feat-word inline-block">Everything</span>{" "}
+              <span className="feat-word inline-block">your</span>{" "}
+              <span className="feat-word inline-block">guest</span>
             </span>{" "}
             <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
               <em className="italic text-cid-emerald">
-                <span className="feat-word inline-block">calm</span>{" "}
-                <span className="feat-word inline-block">hospitality.</span>
+                <span className="feat-word inline-block">needs</span>{" "}
+                <span className="feat-word inline-block">to</span>{" "}
+                <span className="feat-word inline-block">know.</span>
               </em>
             </span>
           </h2>
-        </div>
+          <p className="feat-sub mt-2.5 sm:mt-3 text-[13.5px] sm:text-[15.5px] leading-relaxed text-cid-muted max-w-[600px] mx-auto">
+            Check-InID lets guests check in from their own phone — no app, no paperwork — while your front desk stays in control. Here is how it works, in plain words.
+          </p>
+        </header>
 
-        {/* Tactile Single-Line Tab Pills + Cute Gliding Reception Concierge on ALL screens */}
-        <div
-          ref={tabWrapRef}
-          className="feat-reveal relative flex items-center justify-center gap-1.5 sm:gap-3 pt-10 sm:pt-11 pb-2"
-          role="tablist"
-          aria-label="Feature categories"
-        >
-          {/* Cute mini concierge who glides above & taps tabs */}
-          <div
-            ref={staffRef}
-            className="pointer-events-none absolute left-0 top-0 w-9 h-10 sm:w-11 sm:h-12 z-[2] will-change-transform origin-bottom"
-            aria-hidden="true"
-          >
-            <FeaturesConciergeSVG />
-          </div>
-
-          {/* Subtle emerald tap ripple dot right on the tab edge */}
-          <span
-            ref={rippleRef}
-            className="pointer-events-none absolute left-0 bottom-[6px] w-3 h-3 -ml-1.5 rounded-full bg-cid-emerald-bright/70 opacity-0 z-[1]"
-            aria-hidden="true"
-          />
-
-          {TABS.map((tab, idx) => {
-            const isAct = idx === tabIdx;
+        <div className="mt-8 sm:mt-12 lg:mt-16 flex flex-col gap-8 sm:gap-12 lg:gap-14">
+          {STEPS.map((step, idx) => {
+            const flip = idx % 2 === 1;
             return (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  tabBtnsRef.current[idx] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={isAct}
-                onClick={() => setTabIdx(idx)}
-                className={`relative inline-flex items-center justify-center gap-1 sm:gap-2 h-8 sm:h-10 px-2.5 sm:px-4 rounded-full border text-[11px] sm:text-[13.5px] whitespace-nowrap cursor-pointer transition-all duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-cid-emerald-bright/25 ${
-                  isAct
-                    ? "bg-cid-navy border-cid-navy text-white font-semibold shadow-[0_10px_24px_-12px_rgba(4,28,44,.5)]"
-                    : "bg-white/70 border-cid-navy/12 text-cid-ink font-medium hover:bg-white hover:border-cid-emerald/45 hover:text-cid-navy hover:-translate-y-px"
+              <article
+                key={step.id}
+                className={`feat-chapter grid grid-cols-1 lg:grid-cols-2 items-center gap-4 sm:gap-8 lg:gap-14 xl:gap-16 ${
+                  idx > 0 ? "pt-8 sm:pt-12 lg:pt-14 border-t border-cid-navy/6" : ""
                 }`}
               >
-                <span
-                  className={`font-mono text-[9px] sm:text-[10px] font-semibold ${
-                    isAct ? "text-[#6ee7b7]" : "text-cid-emerald"
+                <div
+                  data-side={flip ? "right" : "left"}
+                  className={`feat-rise text-left max-w-[480px] ${
+                    flip ? "lg:order-2 lg:justify-self-end" : "lg:order-1"
                   }`}
                 >
-                  0{idx + 1}
-                </span>
-                <span className="sm:hidden">{tab.short}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
-              </button>
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-cid-emerald">
+                      {step.num}
+                    </span>
+                    <span className="w-6 h-px bg-cid-emerald/35" aria-hidden="true" />
+                    <span className="font-mono text-[11px] font-semibold tracking-[0.13em] uppercase text-cid-muted">
+                      {step.label}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 font-serif text-[clamp(22px,5.6vw,30px)] sm:text-[clamp(26px,3vw,36px)] lg:text-[clamp(26px,min(3.2vw,4.2vh),38px)] leading-[1.08] tracking-[-0.028em] font-semibold text-cid-navy">
+                    {step.title}
+                  </h3>
+
+                  <p className="mt-2.5 sm:mt-3 text-[13.5px] sm:text-[15px] lg:text-[15.5px] leading-[1.5] sm:leading-[1.6] text-cid-muted">
+                    {step.desc}
+                  </p>
+
+                  <div className="mt-4 sm:mt-5 rounded-2xl bg-white/80 border border-cid-navy/8 divide-y divide-cid-navy/8">
+                    <div className="flex items-start gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
+                      <span className="inline-flex items-center gap-1.5 pt-[2px] w-[78px] sm:w-[92px] shrink-0 text-[9.5px] font-bold tracking-[0.08em] uppercase text-cid-emerald-dark">
+                        <span className="w-1.5 h-1.5 rounded-full bg-cid-emerald-bright shrink-0" aria-hidden="true" />
+                        For guests
+                      </span>
+                      <p className="text-[12.5px] sm:text-[14px] leading-[1.45] text-cid-navy">
+                        {step.guest}
+                      </p>
+                    </div>
+                    <div className="flex items-start gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
+                      <span className="inline-flex items-center gap-1.5 pt-[2px] w-[78px] sm:w-[92px] shrink-0 text-[9.5px] font-bold tracking-[0.08em] uppercase text-cid-ink">
+                        <span className="w-1.5 h-1.5 rounded-full bg-cid-navy/50 shrink-0" aria-hidden="true" />
+                        For front desk
+                      </span>
+                      <p className="text-[12.5px] sm:text-[14px] leading-[1.45] text-cid-navy">
+                        {step.staff}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  data-side={flip ? "left" : "right"}
+                  className={`feat-rise w-full ${
+                    flip ? "lg:order-1" : "lg:order-2"
+                  }`}
+                >
+                  <FeatureVisual id={step.id} />
+                </div>
+              </article>
             );
           })}
-        </div>
-        <p className="feat-reveal -mt-2 sm:-mt-3 text-center text-[11px] font-mono tracking-[0.06em] text-cid-muted/75">
-          Tap any tab to explore · Auto-switches every few seconds
-        </p>
-
-        {/* Single Spacious 2-Column Showcase */}
-        <div
-          ref={panelRef}
-          className="feat-reveal grid grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] items-center gap-5 lg:gap-12"
-        >
-          {/* Left: Pure Editorial Typography (zero nested box clutter) */}
-          <div className="text-left max-w-[460px]">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-cid-emerald">
-              {activeTab.kicker}
-            </span>
-            <h3 className="mt-1.5 font-serif text-[clamp(22px,min(2.9vw,4.5vh),34px)] leading-[1.08] tracking-[-0.025em] font-semibold text-cid-navy">
-              {activeTab.title}
-            </h3>
-            <p className="mt-2 text-[13.5px] sm:text-[14.5px] leading-[1.52] text-cid-muted">
-              {activeTab.desc}
-            </p>
-            <ul className="mt-3.5 space-y-2 p-0 list-none">
-              {activeTab.points.map((pt) => (
-                <li key={pt} className="flex items-center gap-2.5 text-[13px] sm:text-[14px] font-medium text-cid-navy">
-                  <span className="w-[18px] h-[18px] rounded-full bg-cid-mint text-cid-emerald grid place-items-center text-[10px] font-bold shrink-0">
-                    ✓
-                  </span>
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Right: ONE Clean Interactive Preview */}
-          <div className="w-full">
-            <ShowcasePanel
-              tabId={activeTab.id}
-              visitMode={visitMode}
-              setVisitMode={setVisitMode}
-              brandIdx={brandIdx}
-              setBrandIdx={setBrandIdx}
-            />
-          </div>
         </div>
       </div>
     </section>
   );
-}
+});
 
 export default FeaturesSection;
